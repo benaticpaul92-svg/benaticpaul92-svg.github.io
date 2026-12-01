@@ -12,7 +12,9 @@ window.JEBN_CONFIG = Object.freeze({
     // Google Ads base tag and conversion label (public values).
     enabled: true,
     tagId: "AW-18526767007",
-    conversionLabel: "HTqpCJHD-qMdEJ-PoIJF" // "Submit lead form" conversion action.
+    conversionLabel: "HTqpCJHD-qMdEJ-PoIJF", // "Submit lead form" conversion action.
+    // Google Analytics 4 web stream (public value). Loads with the Ads tag, only after Allow measurement.
+    analyticsId: "G-TD4PBS7D5D"
     // consent.js applies the visitor's saved/current measurement choice.
   }),
   adsense: Object.freeze({

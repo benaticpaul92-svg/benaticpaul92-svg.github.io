@@ -28,12 +28,12 @@
     } catch { return false; }
   }
   function clearAdvertisingCookies() {
-    // Remove Google Ads first-party cookies on this site, not unrelated cookies.
+    // Remove Google Ads (_gcl_, _gac_) and Google Analytics (_ga, _ga_*) cookies on this site, not unrelated cookies.
     const domains = ["", location.hostname];
     if (location.hostname.endsWith(".jebnengineering.com")) domains.push("jebnengineering.com");
     for (const cookie of document.cookie.split(";")) {
       const name = cookie.split("=")[0].trim();
-      if (!/^_g(?:cl|ac)_/.test(name)) continue;
+      if (!/^_g(?:cl|ac)_|^_ga(?:_|$)/.test(name)) continue;
       for (const domain of domains) {
         document.cookie = name + "=; Max-Age=0; Path=/; SameSite=Lax" +
           (domain ? "; Domain=" + domain : "");
@@ -51,7 +51,7 @@
         ad_storage: granted ? "granted" : "denied",
         ad_user_data: granted ? "granted" : "denied",
         ad_personalization: "denied",
-        analytics_storage: "denied"
+        analytics_storage: granted ? "granted" : "denied"
       });
     } catch { /* A blocked tag must not break the visitor's privacy controls. */ }
     if (!granted) clearAdvertisingCookies();

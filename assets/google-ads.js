@@ -30,6 +30,10 @@
     initialized = true;
     window.gtag("js", new Date());
     window.gtag("config", settings.tagId, { allow_ad_personalization_signals: false });
+    // Google Analytics 4 uses the same gtag.js and the same consent; Google signals stay off.
+    if (/^G-[A-Z0-9]+$/.test(settings.analyticsId || "")) {
+      window.gtag("config", settings.analyticsId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    }
     const script = document.createElement("script");
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${settings.tagId}`;
