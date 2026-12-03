@@ -289,6 +289,7 @@ body.search-landing{--ink:#16242f;--navy:#0a2f4a;--deep:#072338;--muted:#566b7a;
 .set-list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.45rem 1.2rem}
 .set-list li{position:relative;padding-left:1.3rem;font-size:.9rem;line-height:1.4}
 .set-list li::before{content:"";position:absolute;left:0;top:.42em;width:.62rem;height:.34rem;border-left:2px solid var(--aqua-deep);border-bottom:2px solid var(--aqua-deep);transform:rotate(-45deg)}
+.set-list.not-included li::before{content:"\2715";width:auto;height:auto;top:0;border:0;transform:none;color:#b3261e;font-weight:700;font-size:.85rem}
 .set-note{font-size:.82rem;color:var(--muted);margin:.8rem 0 0}
 @media(max-width:760px){
 .audience-grid{grid-template-columns:1fr}

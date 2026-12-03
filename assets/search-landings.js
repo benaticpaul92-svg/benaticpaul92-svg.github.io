@@ -5,7 +5,10 @@
   if (form) {
     // Keep optional notes useful to the existing receipt-based enquiry receiver.
     const sync = () => {
-      form.elements.message.value = `${form.dataset.searchEnquiry} quote request.\nProject details: ${form.elements.project_notes.value.trim() || 'Please help me confirm the drawing scope.'}`;
+      const notes = form.elements.project_notes.value.trim();
+      form.elements.message.value = form.dataset.messageLead
+        ? `${form.dataset.messageLead}\nProject details: ${notes || 'None given.'}`
+        : `${form.dataset.searchEnquiry} quote request.\nProject details: ${notes || 'Please help me confirm the drawing scope.'}`;
     };
     form.addEventListener('input', sync, true);
     // The enquiry receiver refuses control characters (and tabs in one-line fields); send spaces instead.
@@ -20,7 +23,7 @@
     form.addEventListener('reset', () => queueMicrotask(sync));
     sync();
     // The shared form script writes its own button and status wording. Keep the US wording.
-    const words = [['Send enquiry', 'Get my quote'], ['Enquiry submitted', 'Quote request sent'], ['enquiries', 'requests'], ['Enquiries', 'Requests'], ['enquiry', 'request'], ['Enquiry', 'Request']];
+    const words = [['Send enquiry', form.dataset.submitLabel || 'Get my quote'], ['Enquiry submitted', 'Quote request sent'], ['enquiries', 'requests'], ['Enquiries', 'Requests'], ['enquiry', 'request'], ['Enquiry', 'Request']];
     const relabel = () => {
       form.querySelectorAll('button, [data-form-status]').forEach((el) => {
         let text = el.textContent;

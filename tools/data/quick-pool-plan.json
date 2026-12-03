@@ -1,0 +1,7 @@
+{
+  "price": 799,
+  "advance": 399,
+  "balance": 400,
+  "advance_link": "",
+  "advance_link_note": "One Payoneer payment link for the $399 advance. Each link can be paid once: after Payoneer reports a payment, put the next unused link here and rebuild. Empty = the page says we email the payment link."
+}

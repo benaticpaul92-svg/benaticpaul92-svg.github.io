@@ -473,7 +473,7 @@ def company_block():
             f'<p>Mailing address: {MAIL_STREET}, {MAIL_CITY}, {MAIL_REGION}&nbsp;{MAIL_ZIP} · <a href="mailto:{EMAIL}">{EMAIL}</a></p></div>')
 
 
-def shell(path, title, description, body, schema, head_extra='', out=None, noindex=False, brand=' | JEBN'):
+def shell(path, title, description, body, schema, head_extra='', out=None, noindex=False, brand=' | JEBN', sticky_label='Get my quote'):
     header = ''.join(str(BASE.select_one(s)) for s in ['.skip-link', '.utility-bar', '.site-header', '#privacy-choices'])
     footer_links = '<p class="footer-label">Pool drawings</p>' + ''.join(f'<a href="{href}">{label}</a>' for href, label, _ in SERVICE_LINKS)
     topic_links = '<p class="footer-label">By project type</p>' + ''.join(f'<a href="{href}">{escape(label)}</a>' for href, label, _ in TOPIC_LINKS)
@@ -489,7 +489,7 @@ def shell(path, title, description, body, schema, head_extra='', out=None, noind
         body = body.replace(here + '>', here + ' aria-current="page">')
     has_form = 'id="contact"' in body
     # Phones: a quote bar that appears once the form is out of view (assets/search-landings.js shows and hides it).
-    sticky = '<a class="sticky-cta" href="#contact" data-sticky-cta hidden>Get my quote <span aria-hidden="true">→</span></a>' if has_form else ''
+    sticky = f'<a class="sticky-cta" href="#contact" data-sticky-cta hidden>{sticky_label} <span aria-hidden="true">→</span></a>' if has_form else ''
     # Phones and tablets: hide the menu before the first paint, as assets/site.js does when the script bundle runs (same media query).
     # Without this the full menu shows first and the page jumps up about 370 px when the bundle arrives. If the bundle fails to load, the plain menu comes back.
     header += ('<script>(function(){var t=document.getElementById("menuToggle"),m=document.getElementById("navMenu"),'
@@ -1534,6 +1534,105 @@ def remove_offline_pages():
     return gone
 
 
+# ---------------------------------------------------------------- quick pool plan ($799 fixed-price offer, Google Ads)
+
+QUICK = json.loads((ROOT/'tools/data/quick-pool-plan.json').read_text())
+
+
+def build_quick_plan():
+    """Fixed-price residential pool plan: order form, Payoneer advance link after the order is accepted, samples, FAQ.
+    The only page with a price on it (Martin, 4 Dec 2026). Drafting only: no seal, no structural design."""
+    q = QUICK
+    price, adv, bal = q['price'], q['advance'], q['balance']
+    path = 'quick-pool-plan'
+    canonical = f'{SITE}/{path}/'
+    title = f'Pool Plans in 24 Hours, ${price} Flat'
+    description = (f'Residential pool plan set in 24 hours for ${price}: site plan, pool layout, sections, plumbing and equipment layout. '
+                   f'PDF + DWG. ${adv} to start. Drafting only, no seal.')
+    link = safe_url(q.get('advance_link', ''))
+    if link:
+        pay = (f'<a class="button primary pay-button" href="{escape(link)}" target="_blank" rel="noopener">Pay the ${adv} advance <span aria-hidden="true">→</span></a> '
+               'Secure payment by card or bank through Payoneer. Payoneer emails you a receipt.')
+    else:
+        pay = f'We email you a secure Payoneer link for the ${adv} advance (card or bank). Payoneer emails you a receipt.'
+    steps_html = ('<div class="next-steps" data-next-steps="" hidden=""><h3>Your order is in. Next:</h3><ol>'
+                  '<li>Your reference is <strong data-enquiry-ref=""></strong>. We confirm your order by email to <strong data-enquiry-email=""></strong>.</li>'
+                  f'<li>{pay}</li>'
+                  f'<li><a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">Email your survey, soil report and house plans</a> to {EMAIL} with your reference in the subject.</li>'
+                  f'<li>Within 24 hours of the advance and all three documents, you receive the full set marked VOID to check. When you approve it, pay the ${bal} balance and we send the final PDF and DWG files.</li>'
+                  '</ol></div>')
+    doc = BeautifulSoup(form('QUICK POOL PLAN ORDER', notes_placeholder='e.g. 16 x 32 ft pool with raised spa, 3.5 to 5.5 ft deep, Hillsborough County'), 'html.parser')
+    fm = doc.form
+    fm['aria-label'] = 'Pool plan order'
+    fm['data-submit-label'] = 'Place my order'
+    fm['data-message-lead'] = f'QUICK POOL PLAN ORDER (${price}).'
+    doc.select_one('legend').string = 'Your pool plan order'
+    doc.select_one('.form-intro').string = f'Send this form to place your order. Next you pay the ${adv} advance and email your survey, soil report and house plans.'
+    doc.select_one('label[for="enquiry-notes"]').string = 'Your pool: size, shape, depths, spa (optional)'
+    doc.select_one('[name="message"]')['value'] = f'QUICK POOL PLAN ORDER (${price}).'
+    doc.select_one('.form-reply').string = 'We confirm your order by email.'
+    privacy = doc.select_one('#form-privacy')
+    privacy.contents[0].replace_with('We use your details to process this order. ')
+    doc.select_one('[data-next-steps]').replace_with(BeautifulSoup(steps_html, 'html.parser').div)
+    order_form = str(doc)
+
+    crumbs = crumbs_html([('/', 'Home'), ('', 'Quick pool plan')])
+    facts = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in [('Price', f'${price} flat'), ('Turnaround', '24 hours'), ('Engineer’s seal', 'Not included')])
+    strip = ' · '.join(f'<span>{x}</span>' for x in (f'${price}', '24-hour turnaround', 'PDF + DWG', 'No seal'))
+    hero_html = (f'<section class="search-hero blue" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}'
+                 f'<span class="eyebrow">QUICK POOL PLAN · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
+                 '<p class="lead">One residential inground pool, drawn from your survey, soil report and house plans: site plan, pool layout and dimensions, sections, plumbing and equipment layout. PDF and DWG files.</p>'
+                 f'<p class="hero-strip">{strip}</p><div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a><a class="text-link" href="#samples">See sample sheets ↓</a></div></div>\n'
+                 f'<aside class="quote-panel" id="contact" aria-labelledby="contact-heading"><span class="eyebrow">${adv} TO START · ${bal} ON APPROVAL</span><h2 id="contact-heading" tabindex="-1">Order your pool plan.</h2>{order_form}</aside>\n'
+                 f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The 24 hours start when the ${adv} advance and all three documents are in: the survey, the soil report and the house plans. '
+                 'JEBN does not seal drawings. Where your permit needs an engineer’s seal, the engineer’s work takes additional time, and so does permit approval.</p>'
+                 f'<p class="search-contact">Your contact: <strong>Benatic Paul Martin</strong><br>{COMPANY} · <a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="/about/">About {COMPANY}</a></p></div></div></section>')
+
+    rows = [
+        ('Site plan', 'Pool, spa, deck, equipment pad and pool barrier on your lot, with setbacks to the property lines and the house, from your survey.'),
+        ('Pool layout and dimensions', 'Pool and spa outline, steps, bench and depths, with main drains, skimmers, returns and lights, all dimensioned.'),
+        ('Sections', 'Long and cross sections through the pool and spa: depths, steps, bench, coping, deck and water line.'),
+        ('Plumbing and equipment layout', 'Suction and return lines with pipe sizes, the equipment pad and a plumbing schematic.'),
+        ('One round of changes', 'Mark up the VOID set and we draw your changes before the final files.'),
+        ('PDF + DWG files', 'The PDF set for your permit submission and the DWG files for your builder.'),
+    ]
+    not_incl = ['An engineer’s seal', 'Structural design and calculations (the shell is drawn as an outline, structural design by others)',
+                'Water features and detached spas (quoted separately)', 'Permit fees and submission']
+    not_html = ''.join(f'<li>{x}</li>' for x in not_incl)
+    package = (f'<section class="section" id="package-section" aria-labelledby="package-heading"><div class="wrap package-editorial" id="package"><div>'
+               f'<span class="eyebrow">WHAT ${price} BUYS</span><h2 id="package-heading">What the ${price} set includes.</h2><p class="lead">One residential inground pool. An attached spa is included.</p>'
+               f'<div class="set-list not-included"><p class="set-title">Not included</p><ul>{not_html}</ul><p class="set-note">Need one of these? <a href="/#contact">Ask for a free quote</a>.</p></div>'
+               f'<a class="text-link" href="#contact">Order this set →</a></div><ol class="sheet-list">{sheet_rows(rows)}</ol></div></section>')
+
+    steps = [
+        ('Place your order', 'Send the form on this page: your name, email, where the pool is and the pool you want.'),
+        (f'Pay ${adv} to start', 'Pay the advance by card or bank through a secure Payoneer link. Payoneer emails you a receipt.'),
+        ('Send three documents', 'Email your survey, soil report and house plans with your order reference. The 24 hours start when the advance and all three documents are in.'),
+        (f'Check, then pay ${bal}', f'Within 24 hours you receive the full set marked VOID. Check it and ask for your round of changes, then pay the ${bal} balance and we send the final PDF and DWG files.'),
+    ]
+    how = (f'<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">FROM ORDER TO FINAL FILES</span>'
+           f'<h2 id="delivery-heading">Four steps, 24 hours of drafting.</h2><ol class="delivery-steps four">{step_items(steps)}</ol>'
+           f'<div class="review-note"><h3>Who seals the drawings</h3><p>{seal_short()} This ${price} set is drafting only.</p></div>'
+           '<div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a></div></div></section>')
+
+    faq = [
+        ('Is the set sealed by an engineer?', f'No. {seal_short()} This ${price} set is drafting only.'),
+        ('When do the 24 hours start?', f'When we have the ${adv} advance and all three documents: the survey, the soil report and the house plans.'),
+        ('What if a document is missing?', 'Say so in the order form. We tell you by email what we need before the 24 hours start.'),
+        (f'When do I pay the ${bal} balance?', f'After you receive the full set marked VOID and have checked it. When the ${bal} is paid, we send the final PDF and DWG files.'),
+        ('How do I pay?', 'Through a secure Payoneer payment link, by card or bank transfer. Payoneer emails you a receipt.'),
+        (f'What does the ${price} cover?', 'One residential inground pool, with an attached spa if you want one: site plan, pool layout and dimensions, sections, plumbing and equipment layout, one round of changes, and the PDF and DWG files.'),
+        ('Can you draw a water feature or a detached spa?', 'Yes, quoted separately. Mention it in the order form, or ask for a free quote on the home page.'),
+        ('Will my permit office approve the set?', 'Your permit office decides approval. If it sends review comments, send them to us.'),
+    ]
+    body = (hero_html + package + how
+            + samples_section('SAMPLE DRAWINGS', 'See the sheets before you order.')
+            + faq_block('QUESTIONS', 'Before you order.', faq))
+    schema = service_schema(canonical, 'Quick pool plan', title, description, faq)
+    schema['@graph'][0]['offers'] = {'@type': 'Offer', 'price': str(price), 'priceCurrency': 'USD', 'url': canonical}
+    return shell(path, title, description, body, schema, sticky_label='Order my pool plan')
+
+
 if __name__ == '__main__':
     import datetime, sys
     for f, phrase, due in RECHECK:
@@ -1546,6 +1645,7 @@ if __name__ == '__main__':
     built += [build_state(slug, rec) for slug, rec in sorted(STATES.items())]
     built.append(build_states_index())
     built += [build_samples(), build_how(), build_about()]
+    built.append(build_quick_plan())
     built += [build_privacy(), build_landscape(), build_checklist()]
     build_404()   # served for any missing address; not listed in the sitemap
     # The page about sealed plans became the page on drafting for an engineer of record; its old address sends visitors on.
