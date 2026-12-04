@@ -54,8 +54,11 @@
         const button = event.target.closest('[data-email-end]');
         if (!button) return;
         const box = form.elements.email;
-        const local = box.value.split('@')[0].replace(/\s+/g, '');
-        if (local) {
+        // Only an unfinished address is completed: text with no spaces before the @, and after it nothing yet
+        // or the start of this ending ("pat@out" + @outlook.com). A name, or a domain already typed, stays as it is.
+        const [local, ...rest] = box.value.trim().split('@');
+        const typedEnd = rest.length ? '@' + rest.join('@') : '';
+        if (local && !/\s/.test(local) && button.dataset.emailEnd.toLowerCase().startsWith(typedEnd.toLowerCase())) {
           box.value = local + button.dataset.emailEnd;
           box.dispatchEvent(new Event('input', { bubbles: true }));
         }
@@ -75,7 +78,7 @@
       if (focus) tab.focus();
     };
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(t, false));
+      t.addEventListener('click', () => show(t, true));   // focus goes to the chosen tab, so the arrow keys work after a click too
       t.addEventListener('keydown', (event) => {
         const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
         const to = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
@@ -86,6 +89,13 @@
       const next = event.target.closest('[data-tab-next]');
       const tab = next && document.getElementById(next.dataset.tabNext);
       if (tab) show(tab, true);
+    });
+    // A mouse press (or tap) on an email ending, a tab or a Next button leaves the focus where it is until the click.
+    // Leaving a box can show a note under it (an email error, a state's permit link) that moves these buttons down
+    // while the button is still held, and the press is lost. Their click handlers move the focus themselves.
+    const keepFocus = '[data-email-end], [role="tab"], [data-tab-next]';
+    form.addEventListener('mousedown', (event) => {
+      if (event.target.closest && event.target.closest(keepFocus)) event.preventDefault();
     });
     const brand = form.querySelector('#order-brand');
     const brandOther = form.querySelector('[data-brand-other]');
@@ -221,11 +231,12 @@
         use.addEventListener('click', () => { box.value = better; box.dispatchEvent(new Event('input', { bubbles: true })); check(); box.focus(); });
         hint.append('Did you mean ', use, '?');
       };
-      // A press on a button in this form (the order button, an email ending, a tab) takes the focus from the email box.
+      // A press on a button in this form (the order button, for one) takes the focus from the email box.
       // A hint shown at that moment pushes the button down, away from the pointer, and the press is lost;
-      // the order button shows the hint itself when it holds the order.
+      // the order button shows the hint itself when it holds the order. An email ending, a tab or a Next button
+      // keeps the focus in the box during the press (keepFocus above), so leaving the box later is checked as usual.
       let pressing = false;
-      form.addEventListener('pointerdown', (event) => { pressing = Boolean(event.target.closest && event.target.closest('button')); }, true);
+      form.addEventListener('pointerdown', (event) => { pressing = Boolean(event.target.closest && event.target.closest('button') && !event.target.closest(keepFocus)); }, true);
       box.addEventListener('focus', () => { pressing = false; });
       box.addEventListener('blur', () => { if (pressing) { pressing = false; return; } check(); });
       box.addEventListener('input', () => { if (hint.dataset.shown) check(); });

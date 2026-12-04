@@ -1597,7 +1597,7 @@ def order_tabs():
     other = upload_box('other', 'Soil report and other documents (if you have them)',
                        'For example a soil report, HOA rules or photos of the yard.',
                        'Email your soil report and other documents with the same email, if you have them.')
-    brands = ''.join(f'<option>{b}</option>' for b in ('Pentair', 'Hayward', 'Jandy', 'Other'))
+    brands = ''.join(f'<option value="{b}">{b}</option>' for b in ('Pentair', 'Hayward', 'Jandy', 'Other'))   # a value, so a translated page still sends (and checks) the English name
     panel_equipment = (other
         + '<div class="form-row">'
         + f'<div class="form-group"><label for="order-brand">Pool equipment brand</label><select id="order-brand" data-detail="Pool equipment brand">'
@@ -1612,7 +1612,7 @@ def order_tabs():
         + '<div class="form-row">' + detail('order-shallow', 'Shallow end depth (ft)', 'e.g. 3.5', 'decimal', 10)
         + detail('order-deep', 'Deep end depth (ft)', 'e.g. 6', 'decimal', 10) + '</div>'
         + '<div class="form-row"><div class="form-group"><label for="order-spa">Spa</label><select id="order-spa" data-detail="Spa">'
-          '<option value="">Select if you like</option><option>No spa</option><option>Raised spa</option><option>Spa level with the pool</option><option>Not sure</option></select></div>'
+          '<option value="">Select if you like</option><option value="No spa">No spa</option><option value="Raised spa">Raised spa</option><option value="Spa level with the pool">Spa level with the pool</option><option value="Not sure">Not sure</option></select></div>'
         + detail('order-spa-size', 'Spa size (ft)', 'e.g. 7 x 7', 'text', 20) + '</div>'
         + '<div data-pool-notes=""></div>')
     nxt = lambda k, t: f'<button type="button" class="tab-next" data-tab-next="tab-{k}">Next: {t} <span aria-hidden="true">→</span></button>'

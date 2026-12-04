@@ -1,5 +1,10 @@
 (() => {
   "use strict";
+  // An address with a doubled slash (//quick-pool-plan/ or /quick-pool-plan//) still shows the page. Tidy it
+  // first, keeping the query and the # ending, so the form sends a page path the receiving script accepts.
+  if (location.pathname.includes("//")) {
+    try { history.replaceState(history.state, "", location.pathname.replace(/\/{2,}/g, "/") + location.search + location.hash); } catch { /* The form sends the tidy path anyway. */ }
+  }
   const config = window.JEBN_CONFIG || {};
   const email = "benatic@jebnengineering.com";
   const header = document.getElementById("siteHeader");
@@ -252,7 +257,7 @@
       // URL-encoded POST is a simple CORS request; no preflight or no-cors mode.
       // A readable, matching receipt is required before showing success.
       const data = new URLSearchParams(new FormData(form));
-      data.set("page", location.pathname); // Never forward a full URL/query to analytics.
+      data.set("page", location.pathname.replace(/\/{2,}/g, "/")); // Never forward a full URL/query to analytics.
       data.set("page_title", document.title);
       data.set("subject", "JEBN website project enquiry");
       // Files attached on the order page, only when the receiving script accepts them (site-config.js).
