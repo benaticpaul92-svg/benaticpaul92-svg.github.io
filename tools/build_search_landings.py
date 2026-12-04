@@ -1566,6 +1566,7 @@ def build_quick_plan():
     fm['aria-label'] = 'Pool plan order'
     fm['data-submit-label'] = 'Place my order'
     fm['data-message-lead'] = f'QUICK POOL PLAN ORDER (${price}).'
+    fm['data-sent-label'] = 'Order placed'
     doc.select_one('legend').string = 'Your pool plan order'
     doc.select_one('.form-intro').string = f'Send this form to place your order. Next you pay the ${adv} advance and email your survey, soil report and house plans.'
     doc.select_one('label[for="enquiry-notes"]').string = 'Your pool: size, shape, depths, spa (optional)'

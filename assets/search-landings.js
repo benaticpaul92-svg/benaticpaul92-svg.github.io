@@ -23,7 +23,7 @@
     form.addEventListener('reset', () => queueMicrotask(sync));
     sync();
     // The shared form script writes its own button and status wording. Keep the US wording.
-    const words = [['Send enquiry', form.dataset.submitLabel || 'Get my quote'], ['Enquiry submitted', 'Quote request sent'], ['enquiries', 'requests'], ['Enquiries', 'Requests'], ['enquiry', 'request'], ['Enquiry', 'Request']];
+    const words = [['Send enquiry', form.dataset.submitLabel || 'Get my quote'], ['Enquiry submitted', form.dataset.sentLabel || 'Quote request sent'], ['enquiries', 'requests'], ['Enquiries', 'Requests'], ['enquiry', 'request'], ['Enquiry', 'Request']];
     const relabel = () => {
       form.querySelectorAll('button, [data-form-status]').forEach((el) => {
         let text = el.textContent;
