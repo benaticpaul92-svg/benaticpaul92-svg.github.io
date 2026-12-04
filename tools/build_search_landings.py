@@ -1440,7 +1440,7 @@ def build_state(slug, rec):
     where = f'pools in {", ".join(places[:3])} and across {state}' if len(places) >= 3 else f'pools across {state}'
     lead = f'Permit and construction drawings for {where}, drawn to your permit office’s checklist. JEBN drafts the set and does not seal it.'   # the full seal sentence follows in the sections below (phones: shorter hero, audit 4 Dec 2026)
     crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/states/">States</a> <span aria-hidden="true">/</span> <span aria-current="page">{state}</span></nav>'
-    h1 = f'{state} pool permit drawings<br><span>and construction drawings.</span>'
+    h1 = f'{state} pool plans<br><span>and permit drawings.</span>'
     stamp = stamp_entry(slug)
     stamp_link = '<a href="#stamp">Is a stamp needed?</a>' if stamp else ''
     nav = f'<nav class="landing-nav" aria-label="Page sections"><div class="wrap">{stamp_link}<a href="#local">Local permit notes</a><a href="#requirements">State requirements</a><a href="#package">Drawing package</a><a href="#contact">Get my quote ↗</a></div></nav>'
@@ -1626,14 +1626,15 @@ def build_quick_plan():
     addon = q['addon']   # optional TDH and hydraulic calculation, paid with the balance
     path = 'quick-pool-plan'
     canonical = f'{SITE}/{path}/'
-    title = f'Pool Plans in 24 Hours, ${price} Flat'
+    title = f'Swimming Pool Plans in 24 Hours, ${price} Flat'
     description = (f'Residential pool plan set for ${price}: review set in 12 hours, final PDF + DWG in 24. Site plan, pool layout, sections, '
                    f'plumbing and equipment layout. ${adv} to start. Drafting only, no seal.')
     link = safe_url(q.get('advance_link', ''))
     if link:
         pay = (f'<a class="button primary pay-button" href="{escape(link)}" target="_blank" rel="noopener">Pay the ${adv} advance <span aria-hidden="true">→</span></a> '
                f'Card or bank, on Payoneer’s secure page: your card details go to Payoneer, not to us. It shows the payment going to Benatic Paul Martin, founder of {COMPANY}. '
-               f'Use the same email as in this order. If it says the link has been used, email your reference to {EMAIL} and we send you your own link.')
+               f'Use the same email as in this order. If Payoneer says the link has already been used, email your order reference to {EMAIL} and we send you a payment link for your order. '
+               f'Already paid for this order? Do not pay again: just send your survey.')
     else:
         pay = f'We email you a secure Payoneer link for the ${adv} advance (card or bank). Payoneer emails you a receipt.'
     files_link = 'Email anything you did not attach' if FILE_UPLOADS else 'Email your survey'
@@ -1641,7 +1642,7 @@ def build_quick_plan():
                   '<li>Your reference is <strong data-enquiry-ref=""></strong>. We confirm your order by email to <strong data-enquiry-email=""></strong>. If you do not see it, check your spam folder.</li>'
                   f'<li>{pay}</li>'
                   f'<li><strong class="files-note" data-files-note="" hidden=""></strong> <a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">{files_link}</a> to {EMAIL} with your reference in the subject: your survey with the pool and equipment pad marked, and a soil report if you have one. The clock starts when the advance and the survey are both in.</li>'
-                  f'<li>Within 12 hours of the advance and your survey, you receive the full set marked VOID to check. Approve it and pay the ${bal} balance (${bal + addon} if you added the hydraulic calculation), and the final PDF and DWG files reach you within 24 hours of the start.</li>'
+                  f'<li>Within 12 hours of the advance and your survey, you receive the full set marked VOID to check. Approve it and pay the ${bal} balance (${bal + addon} if you added the hydraulic calculation) on the day you receive it, and the final PDF and DWG files reach you within 24 hours of the start.</li>'
                   '</ol></div>')
     doc = BeautifulSoup(form('QUICK POOL PLAN ORDER', notes_placeholder='e.g. freeform shape, sun shelf, steps, county'), 'html.parser')
     fm = doc.form
@@ -1650,7 +1651,7 @@ def build_quick_plan():
     doc.select_one('button[type="submit"]').string = 'Place my order'   # shown before the form script runs
     fm['data-message-lead'] = f'QUICK POOL PLAN ORDER (${price}).'
     fm['data-sent-label'] = 'Order placed'
-    fm['data-received-text'] = f'Thank you. Your order is placed. Pay the ${adv} advance below to start.'
+    fm['data-received-text'] = f'Order received. Next: pay the ${adv} advance below.'
     doc.select_one('legend').string = 'Your pool plan order'
     doc.select_one('.form-intro').string = (f'Only your name and email are required. Sending this form does not charge you: the secure link to pay the ${adv} advance appears here once your order is in.'
                                             if link else f'Only your name and email are required. Sending this form does not charge you: we email you the secure link to pay the ${adv} advance.')
@@ -1670,9 +1671,9 @@ def build_quick_plan():
     doc.select_one('[data-order-tabs]').insert_after(BeautifulSoup(
         '<div class="form-group addon-choice"><label for="order-addon">Optional add-on: pump head (TDH) and hydraulic calculation</label>'
         f'<select id="order-addon" data-detail="Add-on"><option value="">No, thanks</option><option value="TDH and hydraulic calculation (+${addon})">Yes, add it (+${addon})</option></select>'
-        f'<p class="field-hint">Paid with the balance, not the advance (${price + addon} in all). Your permit office may ask for one; your builder checks and signs it.</p></div>', 'html.parser').div)
+        f'<p class="field-hint">Paid with the balance, not the advance (${price + addon} in all). Your permit office may ask for one; check who may sign it for your project before you add it.</p></div>', 'html.parser').div)
     doc.select_one('[name="message"]')['value'] = f'QUICK POOL PLAN ORDER (${price}).'
-    doc.select_one('.form-reply').string = 'We confirm your order by email.'
+    doc.select_one('.form-reply').string = f'We confirm your order by email. The ${adv} advance is paid on Payoneer’s secure page, which names Benatic Paul Martin, founder of {COMPANY}, as the payee.'
     privacy = doc.select_one('#form-privacy')
     privacy.contents[0].replace_with('We use your details to process this order. ')
     doc.select_one('[data-next-steps]').replace_with(BeautifulSoup(steps_html, 'html.parser').div)
@@ -1682,8 +1683,8 @@ def build_quick_plan():
     facts = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in [('Price', f'${price} flat'), ('Full set to check', '12 hours'), ('Final files', '24 hours'), ('Engineer’s seal', 'Not included')])
     strip = ' · '.join(f'<span>{x}</span>' for x in (f'${adv} to start', 'Full set to check in 12 hours', 'Final files in 24 hours', 'No seal'))
     hero_html = (f'<section class="search-hero blue" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}'
-                 f'<span class="eyebrow">24-HOUR POOL PLAN SET · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
-                 f'<p class="lead">Drawn from your survey for your permit application and your builder: site plan, pool layout and dimensions, sections, and plumbing and equipment layout for one residential inground pool, attached spa included. PDF and DWG files. You check every sheet before you pay the ${bal} balance.</p>'
+                 f'<span class="eyebrow">24-HOUR POOL PLANS &amp; BLUEPRINTS · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
+                 f'<p class="lead">Swimming pool plans drawn from your survey for your permit application and your builder: site plan, pool layout and dimensions, sections, and plumbing and equipment layout for one residential inground pool, attached spa included. PDF and DWG files. You check every sheet before you pay the ${bal} balance.</p>'
                  f'<p class="hero-strip">{strip}</p><p class="hero-jump"><a href="#samples">See the four sample sheets first <span aria-hidden="true">↓</span></a></p><div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a><a class="text-link" href="#samples">See sample sheets ↓</a></div></div>\n'
                  f'<aside class="quote-panel" id="contact" aria-labelledby="contact-heading"><span class="eyebrow">${adv} TO START · ${bal} AFTER YOU CHECK THE SET</span><h2 id="contact-heading" tabindex="-1">Order your pool plan.</h2>{order_form}{panel_quote_html()}</aside>\n'
                  f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The clock starts when the ${adv} advance and your survey are in, with the pool and equipment pad marked. Within 12 hours you get the full set to check, marked VOID. The final files follow within 24 hours of the start when you approve the set and pay the balance the same day. '
@@ -1708,8 +1709,8 @@ def build_quick_plan():
                # Phones read top to bottom: the sheets come first, then the add-on, then what is not included.
                f'<div><ol class="sheet-list">{sheet_rows(rows)}</ol>'
                f'<div class="set-list" id="addon"><p class="set-title">Optional add-on: ${addon}</p><ul><li>Pump head (TDH) and hydraulic calculation</li></ul>'
-               f'<p class="set-note">Flow rate and turnover, pipe velocities and the total dynamic head, set out line by line from the pipe runs, fittings and equipment on your plan, on your permit office’s worksheet where it publishes one. Your licensed pool builder checks it, takes responsibility for the hydraulic design and signs it; where your permit office requires an engineer for it, a Professional Engineer licensed in your state must direct that work and seal it. JEBN does not sign or seal calculations. Building the pool yourself? Ask your permit office who may sign it before you add it. Choose it in the order form; you pay it with the balance (${price + addon} in all with the set).</p></div>'
-               f'<div class="set-list not-included"><p class="set-title">Not included</p><ul>{not_html}</ul><p class="set-note">Need one of these? <a href="/#contact">Ask for a free quote</a>.</p></div>'
+               f'<p class="set-note">Flow rate and turnover, pipe velocities and the total dynamic head, set out line by line from the pipe runs, fittings and equipment on your plan, on your permit office’s worksheet where it publishes one. Who may prepare and sign it depends on your state’s law and your permit office: a pool builder signs it only where the law allows, and where a Professional Engineer is required, that engineer directs the work and signs and seals it. JEBN does not sign or seal calculations. Check who may sign it for your project before you add it. Choose it in the order form; you pay it with the balance (${price + addon} in all with the set).</p></div>'
+               f'<div class="set-list not-included"><p class="set-title">Not included</p><ul>{not_html}</ul><p class="set-note">Need more drafting, a water feature or a detached spa? <a href="/#contact">Ask for a free quote</a>. JEBN does not seal drawings or provide structural design, and permit fees and submission stay with you.</p></div>'
                '</div></div></section>')
 
     # What a buyer can do with the set (Martin, 4 Dec 2026): build, price, apply for the permit (with county/town add-ons).
@@ -1721,7 +1722,7 @@ def build_quick_plan():
     uses_html = ''.join(f'<li><strong>{k}</strong>{v}</li>' for k, v in uses_items)
     uses = ('<section class="section inputs-section" id="uses" aria-labelledby="uses-heading"><div class="wrap input-grid"><div>'
             '<span class="eyebrow">WHAT THE SET IS FOR</span><h2 id="uses-heading">Price, permit and build your pool with one set.</h2>'
-            '<p>One set of swimming pool plans does three jobs: you work out the cost with it, you apply for your permit with it, and your builder builds from it.</p>'
+            '<p>One set of swimming pool plans does three jobs: you work out the cost with it, you apply for your permit with it, and your builder builds from it, together with the structural design and any other documents your permit office asks for.</p>'
             f'<p>{seal_short()}</p><a class="text-link" href="#contact">Order my pool plan →</a></div>'
             f'<ul class="input-list">{uses_html}</ul></div></section>')
 
@@ -1729,7 +1730,7 @@ def build_quick_plan():
         ('Place your order', 'Send the form on this page: your name, email and where the pool is. Add pool sizes if your drawings do not show them.'),
         (f'Pay ${adv} to start', 'Pay the advance by card or bank through a secure Payoneer link. Payoneer emails you a receipt.'),
         ('Send your survey', ('Attach your survey to the order, or email it' if FILE_UPLOADS else 'Email your survey') + ' with your order reference. Mark where the pool and the equipment pad go. Add a soil report if you have one. The clock starts when the advance and the survey are in.'),
-        (f'Check, then pay ${bal}', f'Within 12 hours you receive the full set marked VOID. Check it and ask for your round of changes, then pay the ${bal} balance (${bal + addon} if you added the hydraulic calculation). The final PDF and DWG files reach you within 24 hours.'),
+        (f'Check, then pay ${bal}', f'Within 12 hours you receive the full set marked VOID. Check it and ask for your round of changes, then pay the ${bal} balance (${bal + addon} if you added the hydraulic calculation). Approve and pay on the day you receive it, and the final PDF and DWG files reach you within 24 hours of the start.'),
     ]
     how = (f'<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">FROM ORDER TO FINAL FILES</span>'
            f'<h2 id="delivery-heading">Four steps, final files in 24 hours.</h2><ol class="delivery-steps four">{step_items(steps)}</ol>'
@@ -1743,11 +1744,11 @@ def build_quick_plan():
         ('How do I pay, and is it safe?', f'Through a secure Payoneer payment link, by card or bank transfer. You pay on Payoneer’s own page, so your card or bank details go to Payoneer, not to us, and Payoneer emails you a receipt. {COMPANY} is a Florida limited liability company, document number {FLORIDA_DOCUMENT} at the Florida Division of Corporations.'),
         (f'When do I pay the ${bal} balance?', f'After you receive the full set marked VOID and have checked it. The final PDF and DWG files go out as soon as the ${bal} comes in. Approve and pay on the day you get the VOID set and you have them within 24 hours of the start.'),
         ('What do I need to send?', 'Your survey with the pool and the equipment pad marked. A hand sketch on the survey is fine. Add a soil report and house plans if you have them. If you have neither, order anyway: we tell you by email if anything else is needed.'),
-        ('When does the clock start?', f'When we have the ${adv} advance and your survey with the pool and equipment pad marked. The VOID set to check reaches you within 12 hours, the final files within 24 hours.'),
+        ('When does the clock start?', f'When we have the ${adv} advance and your survey with the pool and equipment pad marked. The VOID set to check reaches you within 12 hours. The final PDF and DWG files reach you within 24 hours of that start when you approve the set and pay the balance on the day you receive it.'),
     ] + ([('Which files can I attach?', 'PDF, JPG or PNG, up to 10 MB in all. Larger files, or files you find later, can go by email with your order reference.')] if FILE_UPLOADS else []) + [
         (f'What does the ${price} cover?', 'One residential inground pool, with an attached spa if you want one: site plan, pool layout and dimensions, sections, plumbing and equipment layout, one round of changes, and the PDF and DWG files.'),
-        ('Can you add the hydraulic calculation?', f'Yes, as an option for ${addon}, so the set with the calculation is ${price + addon}: ${adv} to start and ${bal + addon} after you check the set. It sets out flow rate and turnover, pipe velocities and the pump head (TDH), on your permit office’s worksheet where it publishes one, from the pipe sizes and equipment on your plan. Your licensed pool builder checks it, takes responsibility for the hydraulic design and signs it. Where your permit office asks for sealed calculations, a Professional Engineer licensed in your state must direct that work and seal it. JEBN does not sign or seal calculations.'),
-        ('Are these pool blueprints or stock plans?', 'Pool blueprints drawn for your lot, not stock plans: your pool, your setbacks and your equipment pad, from your survey. The same set is the construction plan your builder works from. Structural design of the shell is by others.'),
+        ('Can you add the hydraulic calculation?', f'Yes, as an option for ${addon}, so the set with the calculation is ${price + addon}: ${adv} to start and ${bal + addon} after you check the set. It sets out flow rate and turnover, pipe velocities and the pump head (TDH), on your permit office’s worksheet where it publishes one, from the pipe sizes and equipment on your plan. Who may prepare and sign it depends on your state’s law and your permit office: a pool builder signs it only where the law allows, and where a Professional Engineer is required, that engineer directs the work and signs and seals it. JEBN does not sign or seal calculations.'),
+        ('Are these pool blueprints or stock plans?', 'Pool blueprints drawn for your lot, not stock plans: your pool, your setbacks and your equipment pad, from your survey. Your builder works from it, together with the separate structural design and any other construction documents your permit office requires.'),
         ('Can you draw a water feature or a detached spa?', 'Yes, quoted separately. Mention it in the order form, or ask for a free quote on the home page.'),
         ('Can I work out the pool cost from the set?', 'Yes. The sizes, depths, deck, equipment pad and pipe sizes are on the set, so you can make your own estimate or have two or three builders price the same pool.'),
     ]
