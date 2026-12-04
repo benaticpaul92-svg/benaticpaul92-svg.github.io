@@ -1684,6 +1684,19 @@ def build_quick_plan():
                f'<div class="set-list not-included"><p class="set-title">Not included</p><ul>{not_html}</ul><p class="set-note">Need one of these? <a href="/#contact">Ask for a free quote</a>.</p></div>'
                f'<a class="text-link" href="#contact">Order this set →</a></div><ol class="sheet-list">{sheet_rows(rows)}</ol></div></section>')
 
+    # What a buyer can do with the set (Martin, 4 Dec 2026): build, price, apply for the permit (with county/town add-ons).
+    uses_items = [
+        ('Working out the pool cost', 'The set shows the sizes builders price from: pool and spa sizes and depths, steps and bench, deck, equipment pad, pipe runs and pipe sizes. Use it for your own cost estimate, or send the same set to two or three builders and compare prices for the same pool.'),
+        ('Applying for your permit', 'The PDF set is drawn for your permit application. Counties and towns ask for different things: some want extra sheets or forms of their own, such as a barrier or drainage detail; some want an engineer’s seal and calculations. Tell us your county and town in the order, and we tell you what your permit office asks for and quote any drafting add-ons separately.'),
+        ('Building the pool', 'Once your permit is approved, your builder sets out the pool and runs the plumbing from the dimensions, depths, sections and pipe sizes on the set. The DWG files let your builder add their own details. Structural design of the shell is by others.'),
+    ]
+    uses_html = ''.join(f'<li><strong>{k}</strong>{v}</li>' for k, v in uses_items)
+    uses = ('<section class="section inputs-section" id="uses" aria-labelledby="uses-heading"><div class="wrap input-grid"><div>'
+            '<span class="eyebrow">WHAT THE SET IS FOR</span><h2 id="uses-heading">Price, permit and build your pool with one set.</h2>'
+            '<p>One set of drawings does three jobs: you work out the cost with it, you apply for your permit with it, and your builder builds from it.</p>'
+            f'<p>{seal_short()}</p><a class="text-link" href="#contact">Order my pool plan →</a></div>'
+            f'<ul class="input-list">{uses_html}</ul></div></section>')
+
     steps = [
         ('Place your order', 'Send the form on this page: your name, email and where the pool is. Add pool sizes if your drawings do not show them.'),
         (f'Pay ${adv} to start', 'Pay the advance by card or bank through a secure Payoneer link. Payoneer emails you a receipt.'),
@@ -1704,9 +1717,11 @@ def build_quick_plan():
         ('How do I pay?', 'Through a secure Payoneer payment link, by card or bank transfer. Payoneer emails you a receipt.'),
         (f'What does the ${price} cover?', 'One residential inground pool, with an attached spa if you want one: site plan, pool layout and dimensions, sections, plumbing and equipment layout, one round of changes, and the PDF and DWG files.'),
         ('Can you draw a water feature or a detached spa?', 'Yes, quoted separately. Mention it in the order form, or ask for a free quote on the home page.'),
+        ('Does my county or town need more than this set?', f'Some do. Extra sheets, local forms, an engineer’s seal or calculations depend on where you build. Put your county and town in the order form and we tell you by email what your permit office asks for. Drafting add-ons are quoted separately. {seal_short()}'),
+        ('Can I work out the pool cost from the set?', 'Yes. The sizes, depths, deck, equipment pad and pipe sizes are on the set, so you can make your own estimate or have two or three builders price the same pool.'),
         ('Will my permit office approve the set?', 'Your permit office decides approval. If it sends review comments, send them to us.'),
     ]
-    body = (hero_html + package + how
+    body = (hero_html + package + uses + how
             + samples_section('SAMPLE DRAWINGS', 'See the sheets before you order.', sets=[QUICK_SAMPLE] + SAMPLE_SETS,
                               intro=f'The first set shows the four sheets of the ${price} set, drawn for this page on a made-up lot. The other two are larger jobs drawn for clients, with client and site names removed. Every sheet is marked VOID. Select a picture to see the sheet larger, then step through the set.')
             + faq_block('QUESTIONS', 'Before you order.', faq))
