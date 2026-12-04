@@ -216,7 +216,7 @@ def package_rows(state=None):
     rows = [
         ('Site & pool layout', 'Pool position, dimensions, depths and sections, coordinated with the site information you supply.'),
         ('Construction details', 'Pool shell and reinforcement details drawn from your engineer’s design or your builder’s standard details, with drawing references for your contractor.'),
-        ('Plumbing & equipment', 'Circulation layout, pipe sizes, equipment schedules and a pump head (TDH) calculation sheet where included in your quote.'),
+        ('Plumbing & equipment', 'Circulation layout, pipe sizes, equipment schedules and a pump head (TDH) calculation sheet where included in your quote. Who may sign the hydraulic design depends on your state’s law; JEBN does not sign or seal calculations.'),
         ('Permit coordination', f'The set is drawn to the checklist {office} publishes, and changes that answer plan review comments are drawn within the revisions in your quote.'),
     ]
     return ''.join(f'<li><span class="sheet-number" aria-hidden="true">{i:02d}</span><div><h3>{label}</h3><p>{text}</p></div></li>' for i, (label, text) in enumerate(rows, 1))
@@ -643,7 +643,7 @@ SERVICES = [
       h1='Pool plumbing and hydraulic drawings.<br><span>With TDH calculation sheets.</span>',
       kicker='USA / POOL PLUMBING AND HYDRAULIC DRAWINGS',
       meta='Pool plumbing and hydraulic drawings: piping plans, schematics, equipment layouts and TDH calculation sheets drafted from your equipment and pipe runs.',
-      lead='Plumbing drawings for pools and spas: piping plans, schematics, equipment pad layouts and schedules, with a total dynamic head (TDH) calculation sheet where your permit office asks for one. Your pool builder or your engineer is responsible for the hydraulic design. We draw it and set out the numbers so the plan reviewer can follow them.',
+      lead='Plumbing drawings for pools and spas: piping plans, schematics, equipment pad layouts and schedules, with a total dynamic head (TDH) calculation sheet where your permit office asks for one. Who may sign the hydraulic design depends on your state’s law: your pool builder where the law allows, or an engineer. JEBN draws it and does not sign or seal it.',
       package_heading='What the plumbing<br>package shows.',
       package_lead='Drawings and calculation sheets for the circulation system, drafted from your pool layout, pipe routes and equipment.',
       rows=[
@@ -659,8 +659,8 @@ SERVICES = [
         ('Permit forms', 'Any hydraulic or TDH worksheet your permit office requires.')]),
       faq_heading='Questions about pool plumbing drawings.',
       faq=[
-        ('Do you complete the TDH worksheet my permit office requires?', 'Yes. Some permit offices publish their own hydraulic or TDH worksheet. Send it with your request and we fill it in from the pipe sizes and equipment your builder or engineer gives us, for your builder to check and sign. Where the office asks for sealed calculations, a Professional Engineer licensed in your state must direct that work and seal it.'),
-        ('Who is responsible for the hydraulic design?', 'Your pool builder, or your engineer where the permit office requires sealed calculations. JEBN drafts the drawings and the calculation sheet from the pipe sizes and equipment they choose, and does not seal them.'),
+        ('Do you complete the TDH worksheet my permit office requires?', 'Yes. Some permit offices publish their own hydraulic or TDH worksheet. Send it with your request and we fill it in from the pipe sizes and equipment your builder or engineer gives us. Who may sign it depends on your state’s law and your permit office: a pool builder signs it only where the law allows, and where a Professional Engineer is required, that engineer directs the work and signs and seals it. JEBN does not sign or seal calculations.'),
+        ('Who is responsible for the hydraulic design?', 'Your state’s law and your permit office decide: your pool builder where the law allows, or a Professional Engineer licensed in your state where one is required. JEBN drafts the drawings and the calculation sheet from the pipe sizes and equipment they choose, and does not sign or seal them.'),
         ('What velocity limits do the sheets show?', 'A common basis is 6 feet per second on suction piping and 8 feet per second on return piping. The sheet states the limit in the code your jurisdiction enforces, any tighter limit from the equipment maker, and the calculated velocity for each pipe size.'),
         ('Can you draw the plumbing for an existing pool?', 'Yes. Send the pipe sizes and runs, the equipment on the pad and what you want to change. We draw the system as it stands and the change your builder plans.'),
         ('Are the hydraulic calculations sealed by an engineer?', 'Only where your permit office asks for sealed calculations, and then by a Professional Engineer licensed in your state who directs that work. JEBN does not seal drawings or calculations.'),
@@ -1440,7 +1440,7 @@ def build_state(slug, rec):
                 description = cand
                 break
     where = f'pools in {", ".join(places[:3])} and across {state}' if len(places) >= 3 else f'pools across {state}'
-    lead = f'Permit and construction drawings for {where}, drawn to your permit office’s checklist. JEBN drafts the set and does not seal it.'   # the full seal sentence follows in the sections below (phones: shorter hero, audit 4 Dec 2026)
+    lead = f'Site, plumbing and equipment drawings for {where}, drawn to your permit office’s checklist. JEBN drafts the set and does not seal it.'   # the full seal sentence follows in the sections below (phones: shorter hero, audit 4 Dec 2026)
     crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/states/">States</a> <span aria-hidden="true">/</span> <span aria-current="page">{state}</span></nav>'
     h1 = f'{state} pool plans<br><span>and permit drawings.</span>'
     stamp = stamp_entry(slug)
@@ -1460,7 +1460,7 @@ def build_state(slug, rec):
         jump = (clean(f'Permit notes for {join_places(places[:3])}'), '#local')
     else:
         jump = None
-    body = (hero(f'{state.upper()} / POOL PERMIT DRAWINGS', h1, lead, form(title, state, CITY[slug]), crumbs, strip=HERO_STRIP, jump=jump) + nav
+    body = (hero(f'{state.upper()} / FOR OWNERS AND BUILDERS', h1, lead, form(title, state, CITY[slug]), crumbs, strip=HERO_STRIP, jump=jump) + nav
             + (stamp_section(state, stamp) if stamp else '') + samples_section()
             + local_section(state, local) + audience_section(state, quick=True) + pool_clients()
             + package_section(state, links=links)
@@ -1700,7 +1700,7 @@ def build_quick_plan():
     strip = ' · '.join(f'<span>{x}</span>' for x in (f'${adv} to start', 'Full set to check in 12 hours', 'Final files in 24 hours', 'No seal'))
     hero_html = (f'<section class="search-hero blue" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}'
                  f'<span class="eyebrow">24-HOUR POOL PLANS &amp; BLUEPRINTS · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
-                 f'<p class="lead">Swimming pool plans drawn from your survey for your permit application and your builder: site plan, pool layout and dimensions, sections, and plumbing and equipment layout for one residential inground pool, attached spa included. PDF and DWG files. You check every sheet before you pay the ${bal} balance.</p>'
+                 f'<p class="lead">Swimming pool plans for builder bids and your permit application, drawn from a sketch on your survey: site plan, pool layout, sections, and plumbing and equipment layout for one residential inground pool, attached spa included, in PDF and DWG. You check every sheet before you pay the ${bal} balance.</p>'
                  f'<p class="hero-strip">{strip}</p><p class="hero-jump"><a href="#samples">See the four sample sheets first <span aria-hidden="true">↓</span></a></p><div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a><a class="text-link" href="#samples">See sample sheets ↓</a></div></div>\n'
                  f'<aside class="quote-panel" id="contact" aria-labelledby="contact-heading"><span class="eyebrow">${adv} TO START · ${bal} AFTER YOU CHECK THE SET</span><h2 id="contact-heading" tabindex="-1">Order your pool plan.</h2>{order_form}{panel_quote_html()}</aside>\n'
                  f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The clock starts when the ${adv} advance and your survey are in, with the pool and equipment pad marked. Within 12 hours you get the full set to check, marked VOID. The final files follow within 24 hours of the start when you approve the set and pay the balance the same day. '
