@@ -454,3 +454,6 @@ html:has(#privacy-choices:not([hidden])){scroll-padding-bottom:calc(var(--consen
 .quote-panel .tab-next{font:700 .8rem/1 Arial,Helvetica,sans-serif;color:var(--blue);background:none;border:0;padding:.6rem 0;min-height:2.75rem;cursor:pointer;text-decoration:underline}
 .next-steps .files-note{font-family:inherit;letter-spacing:normal}.files-note[data-state=ok]{color:#1d6b3a}.files-note[data-state=error]{color:#9b1c1c}
 @media(max-width:400px){.quote-panel [role=tab]{font-size:.72rem;padding:.5rem .25rem}.quote-panel .order-tabs{padding:.7rem .55rem .2rem}}
+
+/* Order page: the order link sits under the lead (audit 4 Dec 2026). */
+.package-editorial .lead+.text-link{display:inline-block;margin-top:1.2rem}
