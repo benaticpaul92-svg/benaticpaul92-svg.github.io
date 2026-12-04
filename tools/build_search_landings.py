@@ -360,6 +360,9 @@ def pool_clients():
 # The sets, their sheet names and the close-up crops are listed in tools/data/sample-sets.json.
 # The pictures in images/samples/ are made from the owner's VOID-marked PDF sets by tools/build_sample_sheets.py.
 SAMPLE_SETS = json.loads((ROOT/'tools/data/sample-sets.json').read_text())
+# The quick pool plan page shows its own made-up four-sheet set first, drawn for that page in BricsCAD (4 Dec 2026).
+# Its pictures are made from the four sheet PDFs by tools/build_quick_plan_sample.py.
+QUICK_SAMPLE = json.loads((ROOT/'tools/data/quick-plan-sample.json').read_text())
 
 
 def pool_section_art():
@@ -430,11 +433,13 @@ def audience_section(state=None):
     return f'''<section class="section audience-section" id="who" aria-labelledby="who-heading"><div class="wrap"><h2 class="sr-only" id="who-heading">Who we work with</h2><div class="audience-grid"><div class="audience-card">{ICON(AUDIENCE_ICONS[0])}<span class="eyebrow">HOMEOWNERS{where.upper()}</span><h3>Your permit office asked for pool plans.</h3><p>Send your layout or your builder’s sketch and the name of {office}. We prepare the drawings its checklist asks for. {seal_short(state)}</p><a class="text-link" href="#contact">Get my quote →</a></div><div class="audience-card">{ICON(AUDIENCE_ICONS[1])}<span class="eyebrow">POOL BUILDERS AND CONTRACTORS{where.upper()}</span><h3>Send us the jobs your drafting team cannot fit in.</h3><p>Plans, sections and details drawn on your title block and CAD standards, delivered as DWG and PDF files, job by job. Priced per set or per sheet, agreed before work starts.</p><a class="text-link" href="/services/outsourced-pool-drafting/">Drafting for pool builders →</a></div></div></div></section>'''
 
 
-def samples_section(eyebrow='SAMPLE DRAWINGS', heading='Sample drawing sets.', eager=False):
+def samples_section(eyebrow='SAMPLE DRAWINGS', heading='Sample drawing sets.', eager=False, sets=None,
+                    intro='Sheets from two drawing sets. Client and site names are removed and each sheet is marked VOID. Select a picture to see the sheet larger, then step through the set.'):
     # Below a hero the sets are far down the page: every picture loads lazily, so the hero picture loads first.
-    cards = ''.join(sample_set_card(s, first=(eager and i == 0)) for i, s in enumerate(SAMPLE_SETS))
-    first = SAMPLE_SETS[0]
-    return f'''<section class="section samples-section" id="samples" aria-labelledby="samples-heading"><div class="wrap"><div class="samples-head"><div><span class="eyebrow">{eyebrow}</span><h2 id="samples-heading">{heading}</h2><p>Sheets from two drawing sets. Client and site names are removed and each sheet is marked VOID. Select a picture to see the sheet larger, then step through the set.</p></div>{pool_section_art()}</div><div class="set-grid">{cards}</div></div></section>{viewer_dialog(f"samples/{first['key']}-01.webp", first['sheet_px'], steps=True)}'''
+    sets = sets or SAMPLE_SETS
+    cards = ''.join(sample_set_card(s, first=(eager and i == 0)) for i, s in enumerate(sets))
+    first = sets[0]
+    return f'''<section class="section samples-section" id="samples" aria-labelledby="samples-heading"><div class="wrap"><div class="samples-head"><div><span class="eyebrow">{eyebrow}</span><h2 id="samples-heading">{heading}</h2><p>{intro}</p></div>{pool_section_art()}</div><div class="set-grid">{cards}</div></div></section>{viewer_dialog(f"samples/{first['key']}-01.webp", first['sheet_px'], steps=True)}'''
 
 
 ICON = lambda d: f'<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
@@ -1702,7 +1707,8 @@ def build_quick_plan():
         ('Will my permit office approve the set?', 'Your permit office decides approval. If it sends review comments, send them to us.'),
     ]
     body = (hero_html + package + how
-            + samples_section('SAMPLE DRAWINGS', 'See the sheets before you order.')
+            + samples_section('SAMPLE DRAWINGS', 'See the sheets before you order.', sets=[QUICK_SAMPLE] + SAMPLE_SETS,
+                              intro=f'The first set shows the four sheets of the ${price} set, drawn for this page on a made-up lot. The other two are larger jobs drawn for clients, with client and site names removed. Every sheet is marked VOID. Select a picture to see the sheet larger, then step through the set.')
             + faq_block('QUESTIONS', 'Before you order.', faq))
     schema = service_schema(canonical, 'Quick pool plan', title, description, faq)
     schema['@graph'][0]['offers'] = {'@type': 'Offer', 'price': str(price), 'priceCurrency': 'USD', 'url': canonical}

@@ -1,0 +1,20 @@
+{
+ "key": "quick-plan",
+ "tag": "QUICK POOL PLAN SET",
+ "title": "What the quick pool plan set looks like",
+ "text": "Site plan, pool layout and dimensions, pool and spa sections, plumbing and equipment layout. Drawn for this page on a made-up lot: the address and every value are illustrative.",
+ "note": "Sample, not for construction or permit.",
+ "sheet_px": [3200, 2071],
+ "lead": {"sheet": 2, "box": [0.03, 0.05, 0.76], "alt": "Pool and spa layout plan with steps, bench, drains, skimmers, returns and dimensions"},
+ "details": [
+  {"sheet": 1, "box": [0.04, 0.07, 0.42], "alt": "Site plan with the pool, spa, deck, equipment pad and barrier fence on the lot"},
+  {"sheet": 3, "box": [0.03, 0.08, 0.46], "alt": "Long section through the shallow end of the pool with the entry steps, coping, deck and water level"},
+  {"sheet": 4, "box": [0.032, 0.455, 0.552], "alt": "Equipment pad plan and flow schematic of the pool and spa plumbing"}
+ ],
+ "sheets": [
+  ["P-1", "Site plan"],
+  ["P-2", "Pool layout and dimensions"],
+  ["P-3", "Pool and spa sections"],
+  ["P-4", "Plumbing and equipment layout"]
+ ]
+}
