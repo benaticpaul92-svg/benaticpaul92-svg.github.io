@@ -14,6 +14,16 @@
     if (/\.[a-z0-9]{2,5}$/i.test(new URL(a.getAttribute('href'), location.origin).pathname)) return; // files, not pages
     a.setAttribute('href', withCampaign(a.getAttribute('href')));
   });
+  // The addresses shown in our ads (jebnengineering.com/pool-plans/...) are labels, not pages, so the host
+  // serves the not-found page for them. Someone who types one goes on to the page that ad leads to, labels kept.
+  const displayPaths = document.querySelector('[data-display-paths]');
+  const shownPath = location.pathname.match(/^\/pool-plans\/([a-z0-9-]+)\/?$/);
+  if (displayPaths && shownPath) {
+    let paths = {};
+    try { paths = JSON.parse(displayPaths.dataset.displayPaths || '{}'); } catch (e) { paths = {}; }
+    const to = Object.prototype.hasOwnProperty.call(paths, shownPath[1]) ? paths[shownPath[1]] : '';
+    if (/^\/[a-z0-9/-]*\/$/.test(to)) location.replace(to + location.search);
+  }
   const form = document.querySelector('[data-search-enquiry]');
   if (form) {
     // Files chosen on the order page: { file, kind, type }. Filled only when uploads are switched on.

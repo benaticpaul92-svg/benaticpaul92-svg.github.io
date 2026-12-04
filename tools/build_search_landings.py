@@ -1144,11 +1144,16 @@ def build_about():
 # ---------------------------------------------------------------- 404 page
 
 def build_404():
-    links = [('/', 'Home'), ('/services/pool-permit-drawings/', 'Pool permit drawings'), ('/pool/', 'Pool construction drawings'),
+    links = [('/', 'Home'), ('/quick-pool-plan/', 'Order a pool plan set online'), ('/services/pool-permit-drawings/', 'Pool permit drawings'), ('/pool/', 'Pool construction drawings'),
              ('/samples/', 'Sample drawings'), ('/how-it-works/', 'How it works'), ('/states/', 'All state pages'), ('/landscape/', 'Landscape design'),
              ('/resources/pool-project-checklist/', 'Project input checklist'), ('/about/', 'About JEBN')]
     lis = ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
-    body = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose"><span class="eyebrow">PAGE NOT FOUND</span><h1 id="page-heading">This page could not be found.</h1><p>The address may have changed or the page may have moved. Use one of these links, or send us your project details.</p><ul class="not-found-links">{lis}</ul><div class="actions"><a class="button primary" href="/#contact">Get my quote <span aria-hidden="true">→</span></a></div>{state_directory('Or choose your state')}</div></div></section>'''
+    # Ad display paths (jebnengineering.com/pool-plans/...) are not pages; the page script sends a visitor who types one
+    # to the page that ad leads to. Online states only.
+    shown = {'24-hours': '/quick-pool-plan/', 'permit-drawings': '/services/pool-permit-drawings/', 'contractors': '/pool/'}
+    shown.update({s: f'/states/{s}/' for s in STATES})
+    shown_json = json.dumps(shown, separators=(',', ':'))
+    body = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose"><span class="eyebrow">PAGE NOT FOUND</span><h1 id="page-heading">This page could not be found.</h1><p>The address may have changed or the page may have moved. Use one of these links, or send us your project details.</p><ul class="not-found-links" data-display-paths='{shown_json}'>{lis}</ul>{QUICK_LINK}<div class="actions"><a class="button primary" href="/#contact">Get my quote <span aria-hidden="true">→</span></a></div>{state_directory('Or choose your state')}</div></div></section>'''
     shell('', 'Page Not Found', 'Find JEBN pool drawing services, state pages and the quote request form.', body, None, out='404.html', noindex=True)
 
 
