@@ -3,16 +3,17 @@
   'use strict';
   // Campaign labels follow the visitor to our other pages in the page address only (nothing is stored),
   // so a request or order sent after a detour still names the campaign that brought the visitor.
-  {
-    const q = new URLSearchParams(location.search);
-    const keep = ['utm_source', 'utm_medium', 'utm_campaign'].filter((k) => /^[a-z0-9_. -]{1,100}$/i.test(q.get(k) || ''));
-    if (keep.length) document.querySelectorAll('a[href^="/"]:not([href^="//"]):not([download])').forEach((a) => {
-      const u = new URL(a.getAttribute('href'), location.origin);
-      if (/\.[a-z0-9]{2,5}$/i.test(u.pathname)) return; // files, not pages
-      keep.forEach((k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, q.get(k)); });
-      a.setAttribute('href', u.pathname + u.search + u.hash);
-    });
-  }
+  const campaignQuery = new URLSearchParams(location.search);
+  const campaign = ['utm_source', 'utm_medium', 'utm_campaign'].filter((k) => /^[a-z0-9_. -]{1,100}$/i.test(campaignQuery.get(k) || ''));
+  const withCampaign = (href) => {
+    const u = new URL(href, location.origin);
+    campaign.forEach((k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, campaignQuery.get(k)); });
+    return u.pathname + u.search + u.hash;
+  };
+  if (campaign.length) document.querySelectorAll('a[href^="/"]:not([href^="//"]):not([download])').forEach((a) => {
+    if (/\.[a-z0-9]{2,5}$/i.test(new URL(a.getAttribute('href'), location.origin).pathname)) return; // files, not pages
+    a.setAttribute('href', withCampaign(a.getAttribute('href')));
+  });
   const form = document.querySelector('[data-search-enquiry]');
   if (form) {
     // Files chosen on the order page: { file, kind, type }. Filled only when uploads are switched on.
@@ -187,6 +188,7 @@
       box.after(hint);
       const status = form.querySelector('[data-form-status]');
       let held = '';
+      let heldAt = 0;            // when the order was held: the second half of a double-click is not a decision
       let statusBefore = null;   // the status line's own text while it shows the email question
       const suggestion = () => {
         const [local, domain = ''] = box.value.trim().split('@');
@@ -209,13 +211,20 @@
         use.addEventListener('click', () => { box.value = better; box.dispatchEvent(new Event('input', { bubbles: true })); check(); box.focus(); });
         hint.append('Did you mean ', use, '?');
       };
-      box.addEventListener('blur', check);
+      // A press on a button in this form (the order button, an email ending, a tab) takes the focus from the email box.
+      // A hint shown at that moment pushes the button down, away from the pointer, and the press is lost;
+      // the order button shows the hint itself when it holds the order.
+      let pressing = false;
+      form.addEventListener('pointerdown', (event) => { pressing = Boolean(event.target.closest && event.target.closest('button')); }, true);
+      box.addEventListener('focus', () => { pressing = false; });
+      box.addEventListener('blur', () => { if (pressing) { pressing = false; return; } check(); });
       box.addEventListener('input', () => { if (hint.dataset.shown) check(); });
       form.addEventListener('submit', (event) => {
         check();
         const typed = box.value.trim();
-        if (!hint.dataset.shown || held === typed) return;   // nothing on offer, or a second press keeps the address as typed
-        held = typed;
+        if (!hint.dataset.shown) return;                     // nothing on offer
+        if (held === typed && Date.now() - heldAt > 1000) return;   // a second, separate press keeps the address as typed
+        if (held !== typed) { held = typed; heldAt = Date.now(); }
         event.preventDefault();
         event.stopImmediatePropagation();                   // the order is not sent this time
         const label = (form.querySelector('[type="submit"]')?.textContent || 'the button').trim();
@@ -229,9 +238,14 @@
     const stateHint = form.querySelector('[data-state-notes]');
     if (loc && stateHint && loc.dataset.statePages) {
       const pages = JSON.parse(loc.dataset.statePages);   // { "FL": ["Florida", "/states/florida/#stamp", true], "NC": ["North Carolina", null, false], ... }
-      const findState = (text) => {
-        const tail = text.match(/[\s,]([A-Za-z]{2})\.?(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
-        if (tail && pages[tail[1].toUpperCase()]) return tail[1].toUpperCase();
+      const findState = (raw) => {
+        const text = raw.replace(/\b([A-Za-z])\.\s?([A-Za-z])\./g, '$1$2')                                      // "N.C." -> "NC"
+          .replace(/(?:^|[\s,]+)(?:USA?|United States(?: of America)?)\.?\s*$/i, '');                       // "Miami, FL, USA" -> "Miami, FL"
+        if (/(?:^|[\s,])(?:DC|District of Columbia)\s*$/i.test(text)) return '';                             // Washington, DC is not Washington State
+        // A two-letter code at the end counts after a comma or in capitals ("Ocala, fl", "Phoenix AZ 85004"),
+        // not "Hillsborough Co" (county) or a word such as "in".
+        const tail = text.match(/(,\s*|\s)([A-Za-z]{2})\.?(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
+        if (tail && (tail[1].includes(',') || tail[2] === tail[2].toUpperCase()) && pages[tail[2].toUpperCase()]) return tail[2].toUpperCase();
         const low = text.toLowerCase();
         let best = null;
         for (const [abbr, [name]] of Object.entries(pages)) {
@@ -253,7 +267,9 @@
         a.textContent = sealAnswer ? `${name}: where a seal is needed` : `${name} permit notes by city`;
         stateHint.append('Before you pay, check what your permit office asks for, including any seal: ', a, ' (opens in a new tab; your order stays here).');
       };
-      loc.addEventListener('input', showStateNotes);
+      let pause = 0;   // update when typing pauses, so half-typed text ("Riverview, Hi") does not flash another state's link
+      loc.addEventListener('input', () => { clearTimeout(pause); pause = setTimeout(showStateNotes, 600); });
+      loc.addEventListener('change', () => { clearTimeout(pause); showStateNotes(); });
       form.addEventListener('reset', () => queueMicrotask(showStateNotes));
       showStateNotes();
     }
@@ -273,7 +289,7 @@
   }
   // State picker: go to the chosen state page.
   const jump = document.querySelector('[data-state-jump]');
-  if (jump) jump.addEventListener('change', () => { if (jump.value) window.location.href = jump.value; });
+  if (jump) jump.addEventListener('change', () => { if (jump.value) window.location.href = withCampaign(jump.value); });
   // Lists that are folded on phones are open on wide screens.
   if (window.matchMedia('(min-width: 761px)').matches) {
     document.querySelectorAll('details[data-open-wide]').forEach((d) => { d.open = true; });
@@ -289,7 +305,18 @@
   };
   document.addEventListener('click', (event) => {
     const link = event.target.closest && event.target.closest('a[href^="#"]');
-    if (link) openTarget(link.getAttribute('href'));
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    openTarget(hash);
+    // After an order the address ends in #order-REF (assets/site.js), so a reload still shows the payment step.
+    // An in-page link then scrolls to its target without replacing that ending.
+    if (event.defaultPrevented || hash.length < 2 || !/^#order-[A-Z0-9]{8}$/.test(window.location.hash)) return;
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ block: 'start' });   // same jump as the browser's own: the page's CSS sets the scroll behaviour
+    if (target.hasAttribute('tabindex')) target.focus({ preventScroll: true });
   });
   window.addEventListener('hashchange', () => openTarget(window.location.hash));
   openTarget(window.location.hash);

@@ -1660,7 +1660,7 @@ def build_quick_plan():
     notes = doc.select_one('#enquiry-notes')
     doc.select_one('label[for="enquiry-notes"]').string = 'Questions or anything else? (optional)'
     doc.select_one('label[for="enquiry-location"]').string = 'Where is the pool? Town, county and state (optional)'
-    doc.select_one('#enquiry-location')['placeholder'] = 'e.g. Riverview, Hillsborough County, FL'
+    doc.select_one('#enquiry-location')['placeholder'] = 'Town, county, state'
     fm['data-draft-subject'] = f'Quick pool plan order (${price})'
     fm['data-files-subject'] = 'Quick pool plan survey - order'
     fm['data-files-body'] = 'My survey is attached, with the pool and the equipment pad marked:'
