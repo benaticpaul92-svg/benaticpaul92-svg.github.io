@@ -111,7 +111,7 @@
     }
     function updateFallback() {
       // Plain mailto fallback uses only the public address. No BCC/hidden recipient.
-      emailLink.href = `mailto:${email}?subject=${encodeURIComponent("JEBN project enquiry")}&body=${encodeURIComponent(draftBody())}`;
+      emailLink.href = `mailto:${email}?subject=${encodeURIComponent(form.dataset.draftSubject || "JEBN project enquiry")}&body=${encodeURIComponent(draftBody())}`;
     }
     function focusStatus() {
       status.focus({ preventScroll: true });
@@ -126,12 +126,12 @@
         const short = reference.replace(/[^a-z0-9]/gi, "").slice(-8).toUpperCase();
         nextSteps.querySelector("[data-enquiry-ref]").textContent = short;
         const shownEmail = nextSteps.querySelector("[data-enquiry-email]"); if (shownEmail) shownEmail.textContent = value("email");
-        nextSteps.querySelector("[data-files-draft]").href = `mailto:${email}?subject=${encodeURIComponent(`JEBN project enquiry - files for reference ${short}`)}&body=${encodeURIComponent([
+        nextSteps.querySelector("[data-files-draft]").href = `mailto:${email}?subject=${encodeURIComponent(`${form.dataset.filesSubject || "JEBN project enquiry - files for reference"} ${short}`)}&body=${encodeURIComponent([
           `Reference: ${short} (${reference})`,
           `Name: ${value("name")}`,
           `Project location: ${value("location")}`,
           "",
-          "Files attached:",
+          form.dataset.filesBody || "Files attached:",
           ""
         ].join("\n"))}`;
         nextSteps.hidden = false;
@@ -163,7 +163,7 @@
       const files = nextSteps.querySelector("[data-files-draft]");
       if (shown) shown.textContent = "";
       const shownEmail = nextSteps.querySelector("[data-enquiry-email]"); if (shownEmail) shownEmail.textContent = "";
-      if (files) files.href = `mailto:${email}?subject=${encodeURIComponent("JEBN project enquiry")}`;
+      if (files) files.href = `mailto:${email}?subject=${encodeURIComponent(form.dataset.filesSubject || "JEBN project enquiry")}`;
     }
     function initialState() {
       setStatus(ready

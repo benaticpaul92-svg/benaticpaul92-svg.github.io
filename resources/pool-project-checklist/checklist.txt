@@ -12,7 +12,7 @@ INPUTS
 [ ] Equipment preferences and known constraints
 
 SCOPE
-[ ] Permit drawings, construction drawings, structural sheets, plumbing or shop drawings
+[ ] Permit drawings, construction drawings, structural sheets drafted from your engineer’s design, plumbing drawings or shop drawings
 [ ] Does the permit office ask for an engineer's seal? Do you already have an engineer?
 [ ] Target date
 

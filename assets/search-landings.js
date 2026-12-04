@@ -162,28 +162,88 @@
       });
     }
     // A likely typo in a common email domain: offer the fix; the visitor decides.
+    // The hint stays in the page as an empty live region (so screen readers announce it when it fills),
+    // the email box points to it, and the order is held once while a fix is on offer, so the confirmation,
+    // the VOID set and the final files do not go to a mistyped address.
     if (form.elements.email) {
       const fixes = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com', 'aol.con': 'aol.com', 'comcast.ner': 'comcast.net' };
       const box = form.elements.email;
       const hint = document.createElement('p');
       hint.className = 'field-hint email-fix';
-      hint.hidden = true;
+      hint.id = `${box.id || 'email'}-fix`;
       hint.setAttribute('aria-live', 'polite');
       box.after(hint);
-      const check = () => {
+      const status = form.querySelector('[data-form-status]');
+      let held = '';
+      let statusBefore = null;   // the status line's own text while it shows the email question
+      const suggestion = () => {
         const [local, domain = ''] = box.value.trim().split('@');
         const fix = fixes[domain.toLowerCase()];
+        return fix && local ? `${local}@${fix}` : '';
+      };
+      const check = () => {
+        const better = suggestion();
+        const ids = (box.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== hint.id);
+        if (better) ids.push(hint.id);
+        box.setAttribute('aria-describedby', ids.join(' '));
+        if (!better && status && statusBefore !== null) { status.textContent = statusBefore; statusBefore = null; }
+        if ((hint.dataset.shown || '') === better) return;   // same text: not announced again
+        hint.dataset.shown = better;
         hint.textContent = '';
-        hint.hidden = !(fix && local);
-        if (hint.hidden) return;
+        if (!better) return;
         const use = document.createElement('button');
         use.type = 'button';
-        use.textContent = `${local}@${fix}`;
-        use.addEventListener('click', () => { box.value = `${local}@${fix}`; box.dispatchEvent(new Event('input', { bubbles: true })); hint.hidden = true; box.focus(); });
+        use.textContent = better;
+        use.addEventListener('click', () => { box.value = better; box.dispatchEvent(new Event('input', { bubbles: true })); check(); box.focus(); });
         hint.append('Did you mean ', use, '?');
       };
       box.addEventListener('blur', check);
-      box.addEventListener('input', () => { if (!hint.hidden) check(); });
+      box.addEventListener('input', () => { if (hint.dataset.shown) check(); });
+      form.addEventListener('submit', (event) => {
+        check();
+        const typed = box.value.trim();
+        if (!hint.dataset.shown || held === typed) return;   // nothing on offer, or a second press keeps the address as typed
+        held = typed;
+        event.preventDefault();
+        event.stopImmediatePropagation();                   // the order is not sent this time
+        const label = (form.querySelector('[type="submit"]')?.textContent || 'the button').trim();
+        if (status) { if (statusBefore === null) statusBefore = status.textContent; status.textContent = `Check your email address: did you mean ${hint.dataset.shown}? Tap it to use it, or press ${label} again to keep ${typed}.`; }
+        hint.querySelector('button').focus();
+      }, true);
+      form.addEventListener('reset', () => { held = ''; queueMicrotask(check); });   // values clear after the reset event
+    }
+    // Order page: once the location names a state, link that state's permit notes (where a seal is needed) so the visitor can check before paying.
+    const loc = form.elements.location;
+    const stateHint = form.querySelector('[data-state-notes]');
+    if (loc && stateHint && loc.dataset.statePages) {
+      const pages = JSON.parse(loc.dataset.statePages);   // { "FL": ["Florida", "/states/florida/#stamp", true], "NC": ["North Carolina", null, false], ... }
+      const findState = (text) => {
+        const tail = text.match(/[\s,]([A-Za-z]{2})\.?(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
+        if (tail && pages[tail[1].toUpperCase()]) return tail[1].toUpperCase();
+        const low = text.toLowerCase();
+        let best = null;
+        for (const [abbr, [name]] of Object.entries(pages)) {
+          if (!name) continue;
+          const n = name.toLowerCase(), i = low.lastIndexOf(n), end = i + n.length;
+          if (i < 0 || /[a-z]/.test(low[i - 1] || '') || /[a-z]/.test(low[end] || '')) continue;
+          if (!best || end > best.end || (end === best.end && n.length > best.len)) best = { abbr, end, len: n.length };
+        }
+        return best ? best.abbr : '';
+      };
+      const showStateNotes = () => {
+        const page = pages[findState(loc.value)];
+        stateHint.textContent = '';
+        stateHint.hidden = !(page && page[1]);
+        if (stateHint.hidden) return;
+        const [name, href, sealAnswer] = page;
+        const a = document.createElement('a');
+        a.href = href; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = sealAnswer ? `${name}: where a seal is needed` : `${name} permit notes by city`;
+        stateHint.append('Before you pay, check what your permit office asks for, including any seal: ', a, ' (opens in a new tab; your order stays here).');
+      };
+      loc.addEventListener('input', showStateNotes);
+      form.addEventListener('reset', () => queueMicrotask(showStateNotes));
+      showStateNotes();
     }
     // The shared form script writes its own button and status wording. Keep the US wording.
     // An order page (data-received-text) says the order is placed and payment comes next, not that a quote request arrived.
