@@ -150,6 +150,41 @@
     form.addEventListener('submit', sync, true);
     form.addEventListener('reset', () => queueMicrotask(sync));
     sync();
+    // Order page: Enter in a one-line field moves to the next field instead of placing the order early.
+    if (form.dataset.messageLead) {
+      form.addEventListener('keydown', (event) => {
+        const el = event.target;
+        if (event.key !== 'Enter' || event.isComposing || !(el instanceof HTMLInputElement)) return;
+        const order = Array.from(form.querySelectorAll('input:not([type=hidden]):not([tabindex="-1"]), select, textarea, button[type=submit]'))
+          .filter((x) => !x.disabled && x.getClientRects().length);
+        const next = order[order.indexOf(el) + 1];
+        if (next) { event.preventDefault(); next.focus(); }
+      });
+    }
+    // A likely typo in a common email domain: offer the fix; the visitor decides.
+    if (form.elements.email) {
+      const fixes = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com', 'aol.con': 'aol.com', 'comcast.ner': 'comcast.net' };
+      const box = form.elements.email;
+      const hint = document.createElement('p');
+      hint.className = 'field-hint email-fix';
+      hint.hidden = true;
+      hint.setAttribute('aria-live', 'polite');
+      box.after(hint);
+      const check = () => {
+        const [local, domain = ''] = box.value.trim().split('@');
+        const fix = fixes[domain.toLowerCase()];
+        hint.textContent = '';
+        hint.hidden = !(fix && local);
+        if (hint.hidden) return;
+        const use = document.createElement('button');
+        use.type = 'button';
+        use.textContent = `${local}@${fix}`;
+        use.addEventListener('click', () => { box.value = `${local}@${fix}`; box.dispatchEvent(new Event('input', { bubbles: true })); hint.hidden = true; box.focus(); });
+        hint.append('Did you mean ', use, '?');
+      };
+      box.addEventListener('blur', check);
+      box.addEventListener('input', () => { if (!hint.hidden) check(); });
+    }
     // The shared form script writes its own button and status wording. Keep the US wording.
     // An order page (data-received-text) says the order is placed and payment comes next, not that a quote request arrived.
     const words = [...(form.dataset.receivedText ? [['Thank you. Your enquiry has been received. Your reference and next steps are below.', form.dataset.receivedText], ['Thank you. Your enquiry has been received. We’ll reply by email.', form.dataset.receivedText]] : []), ['Send enquiry', form.dataset.submitLabel || 'Get my quote'], ['Enquiry submitted', form.dataset.sentLabel || 'Quote request sent'], ['enquiries', 'requests'], ['Enquiries', 'Requests'], ['enquiry', 'request'], ['Enquiry', 'Request']];

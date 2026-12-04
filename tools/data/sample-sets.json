@@ -25,9 +25,10 @@
  },
  {
   "key": "water-feature",
+    "skip_pages": [14],
   "tag": "WATER FEATURE SET",
   "title": "Entrance fountain for a Florida community",
-  "text": "Site and demolition plan, layout, sections, elevations and 3D views, details, lighting and electrical, plumbing, equipment pad, hydraulic calculation, general notes and foundation details.",
+  "text": "Site and demolition plan, layout, sections, elevations and 3D views, details, lighting and electrical, plumbing, equipment pad, hydraulic calculation and general notes.",
   "note": "Preliminary review set, unsigned and unsealed. Sample, not for construction.",
   "sheet_px": [3200, 2133],
   "lead": {"sheet": 11, "box": [0.03, 0.03, 0.60], "alt": "Isometric view of the fountain basins with the recirculation pipework"},
@@ -49,8 +50,7 @@
    ["WF-108", "Equipment pad layout and section"],
    ["WF-109", "Recirculation plumbing and equipment isometric"],
    ["WF-110", "Equipment schedules and hydraulic calculation"],
-   ["WF-111", "General notes"],
-   ["S-101", "Foundation plan, sections and details"]
+   ["WF-111", "General notes"]
   ]
  }
 ]

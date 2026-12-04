@@ -334,7 +334,7 @@ CLIENT_QUOTES = [
 CLIENT_RATED = ['5.0★ Cold-water pool design', '4.9★ Lawrence Residence', '4.7★ Pool design · 5-day turnaround']
 
 # Pool pages: Aaron Baribeau's comment sits under the quote form; the section shows the other five, two open and three folded.
-POOL_QUOTE_ORDER = [3, 5, 1, 2, 0]
+POOL_QUOTE_ORDER = [3, 5, 0]   # 1 and 2 credit JEBN with design work: landscape page only (audit 4 Dec 2026)
 STARS = '<span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span>'
 
 
@@ -426,11 +426,11 @@ AUDIENCE_ICONS = (
 )
 
 
-def audience_section(state=None):
+def audience_section(state=None, quick=False):
     """Two entry points: the homeowner with a permit to get, and the pool builder who needs drafting capacity."""
     office = f'your {state} permit office' if state else 'your permit office'
     where = f' in {state}' if state else ''
-    return f'''<section class="section audience-section" id="who" aria-labelledby="who-heading"><div class="wrap"><h2 class="sr-only" id="who-heading">Who we work with</h2><div class="audience-grid"><div class="audience-card">{ICON(AUDIENCE_ICONS[0])}<span class="eyebrow">HOMEOWNERS{where.upper()}</span><h3>Your permit office asked for pool plans.</h3><p>Send your layout or your builder’s sketch and the name of {office}. We prepare the drawings its checklist asks for. {seal_short(state)}</p><a class="text-link" href="#contact">Get my quote →</a></div><div class="audience-card">{ICON(AUDIENCE_ICONS[1])}<span class="eyebrow">POOL BUILDERS AND CONTRACTORS{where.upper()}</span><h3>Send us the jobs your drafting team cannot fit in.</h3><p>Plans, sections and details drawn on your title block and CAD standards, delivered as DWG and PDF files, job by job. Priced per set or per sheet, agreed before work starts.</p><a class="text-link" href="/services/outsourced-pool-drafting/">Drafting for pool builders →</a></div></div></div></section>'''
+    return f'''<section class="section audience-section" id="who" aria-labelledby="who-heading"><div class="wrap"><h2 class="sr-only" id="who-heading">Who we work with</h2><div class="audience-grid"><div class="audience-card">{ICON(AUDIENCE_ICONS[0])}<span class="eyebrow">HOMEOWNERS{where.upper()}</span><h3>Your permit office asked for pool plans.</h3><p>Send your layout or your builder’s sketch and the name of {office}. We prepare the drawings its checklist asks for. {seal_short(state)}</p>{QUICK_LINK if quick else ''}<a class="text-link" href="#contact">Get my quote →</a></div><div class="audience-card">{ICON(AUDIENCE_ICONS[1])}<span class="eyebrow">POOL BUILDERS AND CONTRACTORS{where.upper()}</span><h3>Send us the jobs your drafting team cannot fit in.</h3><p>Plans, sections and details drawn on your title block and CAD standards, delivered as DWG and PDF files, job by job. Priced per set or per sheet, agreed before work starts.</p><a class="text-link" href="/services/outsourced-pool-drafting/">Drafting for pool builders →</a></div></div></div></section>'''
 
 
 def samples_section(eyebrow='SAMPLE DRAWINGS', heading='Sample drawing sets.', eager=False, sets=None,
@@ -550,7 +550,7 @@ DEFAULT_INPUTS = ('Start with the plans you have.', 'A sketch is enough to begin
 PLAN_REVIEW_ANSWER = 'Send us the comments. Your quote states the revisions included, and we identify the sheets each comment affects. Comments on the engineering go to the engineer of record.'
 
 SERVICES = [
- dict(path='services/pool-permit-drawings', title='Pool Permit Drawings & Swimming Pool Plans', geo=True, typical=True,
+ dict(path='services/pool-permit-drawings', title='Pool Permit Drawings & Swimming Pool Plans', geo=True, typical=True, quick_link=True,
       h1='Pool permit drawings.<br><span>Built around your permit scope.</span>',
       kicker='USA / POOL PERMIT DRAWINGS',
       meta='Pool permit drawings: site plan, pool plan, sections, barrier and equipment layout, drawn to your permit office’s checklist. Send your sketch for a quote.',
@@ -663,7 +663,9 @@ SERVICES = [
         ('Can you draw the plumbing for an existing pool?', 'Yes. Send the pipe sizes and runs, the equipment on the pad and what you want to change. We draw the system as it stands and the change your builder plans.'),
         ('Are the hydraulic calculations sealed by an engineer?', 'Only where your permit office asks for sealed calculations, and then by a Professional Engineer licensed in your state who directs that work. JEBN does not seal drawings or calculations.'),
         ('How fast can you prepare the plumbing package?', TURNAROUND)]),
- dict(path='services/pool-shop-drawings', title='Pool Shop Drawings for Fabrication & Installation',
+ dict(path='services/pool-shop-drawings', title='Pool Shop Drawings for Fabrication & Installation', audience=False, builder_quotes=True,
+      form_heading='Get your shop drawing quote.', notes_placeholder='e.g. tile, coping and gutter details for a 16 x 36 ft pool, permit set attached',
+      extra_label='Add your company and timeline (optional)',
       h1='Pool shop drawings.<br><span>Details your crew can build from.</span>',
       kicker='USA / POOL SHOP DRAWINGS',
       meta='Pool shop drawings for builders and fabricators: tile and coping layout, gutter and overflow details, steel, embeds and equipment layouts. DWG and PDF.',
@@ -788,7 +790,7 @@ def build_service(p):
     nav = '<nav class="landing-nav" aria-label="Page sections"><div class="wrap"><a href="#package">What it covers</a><a href="#inputs">What to send</a><a href="#faq">Questions</a><a href="#contact">Get my quote ↗</a></div></nav>'
     crumbs = crumbs_html([('/', 'Home'), ('/#services', 'Services'), ('', short)])
     body = (hero(p['kicker'], p['h1'], p['lead'], form(p['title'], notes_placeholder=p.get('notes_placeholder'), extra_label=p.get('extra_label'), send=p.get('next_send')), crumbs, p.get('facts'), p.get('small'), form_heading=p.get('form_heading', 'Get your pool plan quote.')) + nav + samples_section()
-            + (audience_section() if p.get('audience', True) else '') + (clients_section('Feedback from clients on pool and water feature drawing work.', [0, 3, 5, 1, 2], visible=2, rated=False) if p.get('builder_quotes') else pool_clients())
+            + (audience_section(quick=p.get('quick_link', False)) if p.get('audience', True) else '') + (clients_section('Feedback from clients on pool and water feature drawing work.', [0, 3, 5], visible=2, rated=False) if p.get('builder_quotes') else pool_clients())
             + package_section(rows=p['rows'], heading=p['package_heading'], lead=p['package_lead'], links=service_links(path), typical=p.get('typical', False)) + extra
             + inputs_section(heading, para, items)
             + delivery_section()
@@ -878,7 +880,7 @@ def build_seal_page():
     roles = info_section('roles', 'WHO DOES WHAT', 'Four parties, four jobs.', 'A sealed pool set has more than one author. Knowing who does what saves time and avoids paying twice.', SEAL_ROLES)
     when = info_section('when', 'WHEN A PERMIT CALLS FOR AN ENGINEER', 'When a pool permit calls for an engineer.', 'Your state’s law and your permit office’s rules decide whether a pool needs sealed plans. Some permit offices list sealed plans among the documents for a pool permit. Where the ICC building or residential code is adopted, the building official may also ask for documents from a registered design professional when special conditions exist. These are situations to raise with your permit office before drawings start.', SEAL_WHEN)
     steps = f'''<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">WITH AN ENGINEER OF RECORD</span><h2 id="delivery-heading">How the work runs when a seal is needed.</h2><ol class="delivery-steps four">{step_items(SEAL_STEPS)}</ol><div class="review-note"><h3>Already have plans?</h3><p>A seal certifies the work shown on the documents it is placed on. Plans sealed by an engineer licensed only in another state are generally not enough where your state requires a seal. If a different engineer adapts a sealed design to a new site, the NCEES model rules and California’s rules treat that as engineering the new engineer must take responsible charge of. Florida’s rules set similar steps for reusing another engineer’s sealed plans. Ask your permit office how it handles standard or repeat designs.</p></div><div class="actions"><a class="button primary" href="#contact">Get my quote <span aria-hidden="true">→</span></a></div></div></section>'''
-    body = (hero('USA / THE ENGINEER’S SEAL', 'Who seals pool drawings.<br><span>And what JEBN drafts.</span>', lead, form('Pool Drawings and the Engineer’s Seal'), crumbs, facts, small,
+    body = (hero('USA / THE ENGINEER’S SEAL', 'Who seals pool drawings.<br><span>And what JEBN drafts.</span>', lead, form('Pool Drawings and the Engineer’s Seal'), crumbs, facts, small, extra=QUICK_LINK,
                  second=('See who does what ↓', '#roles'), panel_quote=False) + nav
             + roles + when + steps + seal_next()
             + faq_block('BEFORE YOU ASK', 'Questions about seals and stamps.', SEAL_FAQ)
@@ -1029,7 +1031,7 @@ def build_checklist():
     description = 'Prepare your pool project brief with this free checklist of site information, drawings and scope. No email signup required.'
     crumbs = crumbs_html([('/', 'Home'), ('', 'Project checklist')])
     blocks = ''.join(f'<h2>{h}</h2><ul>{"".join(f"<li>{i}</li>" for i in items)}</ul>' for h, items in CHECKLIST)
-    body = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">PROJECT RESOURCE · NO SIGNUP NEEDED</span><h1 id="page-heading">Before we draw: your pool project checklist.</h1><p class="lead">Use this list to put your project brief together. You do not need every answer to start a conversation. We identify any missing inputs before drawing work begins.</p><div class="actions"><a class="text-link" href="/resources/pool-project-checklist/checklist.txt" download>Download checklist (.txt) ↓</a></div>{blocks}<h2>Ready to send it?</h2><p>Send the list, or as much of it as you have, with your quote request. {REPLY_TIME} {TURNAROUND}</p><div class="actions"><a class="button primary" href="/#contact">Get my quote <span aria-hidden="true">→</span></a></div></div></div></section>'''
+    body = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">PROJECT RESOURCE · NO SIGNUP NEEDED</span><h1 id="page-heading">Before we draw: your pool project checklist.</h1><p class="lead">Use this list to put your project brief together. You do not need every answer to start a conversation. We identify any missing inputs before drawing work begins.</p><div class="actions"><a class="text-link" href="/resources/pool-project-checklist/checklist.txt" download>Download checklist (.txt) ↓</a></div>{blocks}<h2>Ready to send it?</h2><p>Send the list, or as much of it as you have, with your quote request. {REPLY_TIME} {TURNAROUND}</p>{QUICK_LINK}<div class="actions"><a class="button primary" href="/#contact">Get my quote <span aria-hidden="true">→</span></a></div></div></div></section>'''
     canonical = f'{SITE}/resources/pool-project-checklist/'
     schema = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', '@id': canonical+'#page', 'name': title, 'description': description, 'url': canonical, 'isPartOf': {'@type': 'WebSite', 'name': 'JEBN Engineering', 'url': SITE+'/'}},
@@ -1072,6 +1074,8 @@ def page_schema(canonical, title, description, crumb, kind='WebPage'):
     ]}
 
 
+QUICK_LINK = ('<p class="quick-link">One home inground pool, no seal needed? '
+              '<a href="/quick-pool-plan/">Order a fixed-price pool plan set online →</a></p>')
 QUOTE_BUTTON = '<div class="actions"><a class="button primary" href="/#contact">Get my quote <span aria-hidden="true">→</span></a></div>'
 
 
@@ -1080,8 +1084,8 @@ def build_samples():
     description = 'Sample pool drawing sheets from two sets: a pool and spa set and a water feature set. Each sheet is marked VOID. Open any sheet to see it larger.'
     crumbs = crumbs_html([('/', 'Home'), ('', 'Sample drawings')])
     counts = ' and '.join(f'{len(s["sheets"])} sheets of a {s["tag"].lower()}' for s in SAMPLE_SETS)
-    head = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">SAMPLE DRAWINGS</span><h1 id="page-heading">Sample pool drawing sets.</h1><p class="lead">See the kind of sheets you receive before you ask for a quote: {counts}.</p><p>Your own set is drawn for your site, to the checklist your permit office publishes.</p>{QUOTE_BUTTON}</div></div></section>'''
-    tail = f'''<section class="section prose-page" aria-labelledby="receive-heading"><div class="wrap"><div class="prose"><h2 id="receive-heading">What you receive</h2><p>A PDF set for your permit submission and the DWG files. Your quote lists the sheets, the revisions included and the delivery date before you commit.</p><p>{seal_short()} <a href="/services/pool-engineering/">How the engineer’s seal works</a></p><p><a href="/how-it-works/">How the service works</a> · <a href="/services/pool-permit-drawings/">Pool permit drawings</a> · <a href="/pool/">Pool construction drawings</a></p>{QUOTE_BUTTON}</div></div></section>'''
+    head = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">SAMPLE DRAWINGS</span><h1 id="page-heading">Sample pool drawing sets.</h1><p class="lead">See the kind of sheets you receive before you ask for a quote: {counts}.</p><p>Your own set is drawn for your site, to the checklist your permit office publishes.</p>{QUICK_LINK}{QUOTE_BUTTON}</div></div></section>'''
+    tail = f'''<section class="section prose-page" aria-labelledby="receive-heading"><div class="wrap"><div class="prose"><h2 id="receive-heading">What you receive</h2><p>A PDF set for your permit submission and the DWG files. Your quote lists the sheets, the revisions included and the delivery date before you commit.</p><p>{seal_short()} <a href="/services/pool-engineering/">How the engineer’s seal works</a></p><p><a href="/how-it-works/">How the service works</a> · <a href="/services/pool-permit-drawings/">Pool permit drawings</a> · <a href="/pool/">Pool construction drawings</a></p>{QUICK_LINK}{QUOTE_BUTTON}</div></div></section>'''
     canonical = f'{SITE}/samples/'
     total = sum(len(s['sheets']) for s in SAMPLE_SETS)
     sets = samples_section('THE SHEETS', f'{len(SAMPLE_SETS)} sets, {total} sheets.', eager=True)
@@ -1113,7 +1117,7 @@ def build_how():
     description = 'How the pool drawing service works: what you send, what JEBN drafts, who seals where a seal is needed, and the files you receive. The quote is free.'
     crumbs = crumbs_html([('/', 'Home'), ('', 'How it works')])
     quote = ('Get my quote →', '/#contact')
-    head = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">HOW IT WORKS</span><h1 id="page-heading">How the service works.</h1><p class="lead">Who does what, what you send and what you get.</p>{QUOTE_BUTTON}</div></div></section>'''
+    head = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">HOW IT WORKS</span><h1 id="page-heading">How the service works.</h1><p class="lead">Who does what, what you send and what you get.</p>{QUICK_LINK}{QUOTE_BUTTON}</div></div></section>'''
     steps = f'''<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">FROM FIRST EMAIL TO DRAWING SET</span><h2 id="delivery-heading">Four steps to your drawing set.</h2><ol class="delivery-steps four">{step_items(HOW_STEPS)}</ol><div class="review-note"><h3>Who seals the drawings</h3><p>{seal_answer(offer=False)}</p><a class="text-link" href="/services/pool-engineering/">How the engineer’s seal works →</a></div><div class="actions"><a class="button primary" href="/#contact">Get my quote <span aria-hidden="true">→</span></a></div></div></section>'''
     body = (head + steps
             + info_section('roles', 'WHO DOES WHAT', 'Four parties, four jobs.', 'A pool permit set passes through several hands. This is who does what on a JEBN project.', HOW_ROLES, quote)
@@ -1130,7 +1134,7 @@ def build_about():
     services = ''.join(f'<li><a href="{href}">{label}</a>. {text}</li>' for href, label, text in SERVICE_LINKS)
     services += '<li><a href="/landscape/">Landscape design drawings</a>. Master plans, hardscape layouts and planting drawings.</li>'
     by_type = '\u00a0· '.join(f'<a href="{href}">{escape(label)}</a>' for href, label, _ in TOPIC_LINKS)
-    body = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">ABOUT</span><h1 id="page-heading">About {COMPANY}.</h1><p class="lead">JEBN prepares swimming pool drawing packages for US permits and construction: permit drawings, construction drawings, shop drawings and drafting support for pool builders, designers and engineers.</p><h2>The company</h2><p>{COMPANY} is {COMPANY_KIND}. It is on file with the Florida Division of Corporations under document number {FLORIDA_DOCUMENT}. Benatic Paul Martin, the founder, is your contact for every project.</p><h2>What JEBN does</h2><ul>{services}</ul><p>Drawing sets by project type: {by_type}</p><p>Drawings are delivered as DWG and PDF files. Your quote lists the sheets, the revisions included and the delivery date before you commit. <a href="/how-it-works/">How the service works</a> · <a href="/samples/">Sample drawings</a></p><h2>What JEBN does not do</h2><p>{seal_short()} <a href="/services/pool-engineering/">How the engineer’s seal works</a></p><h2>Contact</h2><p>Benatic Paul Martin · <a href="mailto:{EMAIL}">{EMAIL}</a></p><p>Mailing address: {COMPANY}, {MAIL_ADDRESS}. This is a mailing address, not an office. Please send drawings and project files by email.</p>{QUOTE_BUTTON}</div></div></section>'''
+    body = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose">{crumbs}<span class="eyebrow">ABOUT</span><h1 id="page-heading">About {COMPANY}.</h1><p class="lead">JEBN prepares swimming pool drawing packages for US permits and construction: permit drawings, construction drawings, shop drawings and drafting support for pool builders, designers and engineers.</p><h2>The company</h2><p>{COMPANY} is {COMPANY_KIND}. It is on file with the Florida Division of Corporations under document number {FLORIDA_DOCUMENT}. Benatic Paul Martin, the founder, is your contact for every project.</p><h2>What JEBN does</h2><ul>{services}</ul><p>Drawing sets by project type: {by_type}</p><p>Drawings are delivered as DWG and PDF files. Your quote lists the sheets, the revisions included and the delivery date before you commit. <a href="/how-it-works/">How the service works</a> · <a href="/samples/">Sample drawings</a></p><h2>What JEBN does not do</h2><p>{seal_short()} <a href="/services/pool-engineering/">How the engineer’s seal works</a></p><h2>Contact</h2><p>Benatic Paul Martin · <a href="mailto:{EMAIL}">{EMAIL}</a></p><p>Mailing address: {COMPANY}, {MAIL_ADDRESS}. This is a mailing address, not an office. Please send drawings and project files by email.</p>{QUICK_LINK}{QUOTE_BUTTON}</div></div></section>'''
     canonical = f'{SITE}/about/'
     return shell('about', title, description, body, page_schema(canonical, title, description, 'About', 'AboutPage'), brand='')
 
@@ -1434,7 +1438,7 @@ def build_state(slug, rec):
                 description = cand
                 break
     where = f'pools in {", ".join(places[:3])} and across {state}' if len(places) >= 3 else f'pools across {state}'
-    lead = f'Permit and construction drawings for {where}, drawn to your permit office’s checklist. {seal_short(state)}'
+    lead = f'Permit and construction drawings for {where}, drawn to your permit office’s checklist. JEBN drafts the set and does not seal it.'   # the full seal sentence follows in the sections below (phones: shorter hero, audit 4 Dec 2026)
     crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/states/">States</a> <span aria-hidden="true">/</span> <span aria-current="page">{state}</span></nav>'
     h1 = f'{state} pool permit drawings<br><span>and construction drawings.</span>'
     stamp = stamp_entry(slug)
@@ -1456,7 +1460,7 @@ def build_state(slug, rec):
         jump = None
     body = (hero(f'{state.upper()} / POOL PERMIT DRAWINGS', h1, lead, form(title, state, CITY[slug]), crumbs, strip=HERO_STRIP, jump=jump) + nav
             + (stamp_section(state, stamp) if stamp else '') + samples_section()
-            + local_section(state, local) + audience_section(state) + pool_clients()
+            + local_section(state, local) + audience_section(state, quick=True) + pool_clients()
             + package_section(state, links=links)
             + requirements_section(state, rec)
             + inputs_section(f'Planning a pool in {state}?', 'Start with your project address and the city or county reviewing the permit. Send its submittal checklist or review comments if you have them, so we can identify the drawings needed.')
@@ -1628,14 +1632,15 @@ def build_quick_plan():
     link = safe_url(q.get('advance_link', ''))
     if link:
         pay = (f'<a class="button primary pay-button" href="{escape(link)}" target="_blank" rel="noopener">Pay the ${adv} advance <span aria-hidden="true">→</span></a> '
-               'You pay on Payoneer’s secure page by card or bank, so your card or bank details go to Payoneer, not to us. Payoneer emails you a receipt.')
+               f'Card or bank, on Payoneer’s secure page: your card details go to Payoneer, not to us. It shows the payment going to Benatic Paul Martin, founder of {COMPANY}. '
+               f'Use the same email as in this order. If it says the link has been used, email your reference to {EMAIL} and we send you your own link.')
     else:
         pay = f'We email you a secure Payoneer link for the ${adv} advance (card or bank). Payoneer emails you a receipt.'
     files_link = 'Email anything you did not attach' if FILE_UPLOADS else 'Email your survey'
     steps_html = ('<div class="next-steps" data-next-steps="" hidden=""><h3>Order received. Next: pay the advance and send your survey.</h3><ol>'
-                  '<li>Your reference is <strong data-enquiry-ref=""></strong>. We confirm your order by email to <strong data-enquiry-email=""></strong>.</li>'
+                  '<li>Your reference is <strong data-enquiry-ref=""></strong>. We confirm your order by email to <strong data-enquiry-email=""></strong>. If you do not see it, check your spam folder.</li>'
                   f'<li>{pay}</li>'
-                  f'<li><strong class="files-note" data-files-note="" hidden=""></strong> <a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">{files_link}</a> to {EMAIL} with your reference in the subject: your survey with the pool and equipment pad marked, and a soil report if you have one.</li>'
+                  f'<li><strong class="files-note" data-files-note="" hidden=""></strong> <a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">{files_link}</a> to {EMAIL} with your reference in the subject: your survey with the pool and equipment pad marked, and a soil report if you have one. The clock starts when the advance and the survey are both in.</li>'
                   f'<li>Within 12 hours of the advance and your survey, you receive the full set marked VOID to check. Approve it and pay the ${bal} balance (${bal + addon} if you added the hydraulic calculation), and the final PDF and DWG files reach you within 24 hours of the start.</li>'
                   '</ol></div>')
     doc = BeautifulSoup(form('QUICK POOL PLAN ORDER', notes_placeholder='e.g. freeform shape, sun shelf, steps, county'), 'html.parser')
@@ -1654,6 +1659,10 @@ def build_quick_plan():
     notes['maxlength'] = '4000'   # leaves room in the 6000-character message for the tab answers
     email_box = doc.select_one('#enquiry-email')
     email_box['autocapitalize'] = 'none'; email_box['autocorrect'] = 'off'; email_box['spellcheck'] = 'false'
+    for box in ('#enquiry-name', '#enquiry-email', '#enquiry-location'):
+        doc.select_one(box)['enterkeyhint'] = 'next'   # phones: Enter moves on (assets/search-landings.js), it does not place the order early
+    doc.select_one('[data-form-status]').string = 'If the button does not respond, use the email link below it.'   # replaced as soon as the form script runs
+    doc.select_one('[data-new-enquiry]').string = 'Place another order'
     email_box.find_parent('div', class_='form-row').insert_after(BeautifulSoup(EMAIL_ENDS, 'html.parser').div)
     notes_group = notes.find_parent('div').extract()
     doc.select_one('#enquiry-location').find_parent('div').insert_after(BeautifulSoup(order_tabs(), 'html.parser').div)
@@ -1661,7 +1670,7 @@ def build_quick_plan():
     doc.select_one('[data-order-tabs]').insert_after(BeautifulSoup(
         '<div class="form-group addon-choice"><label for="order-addon">Optional add-on: pump head (TDH) and hydraulic calculation</label>'
         f'<select id="order-addon" data-detail="Add-on"><option value="">No, thanks</option><option value="TDH and hydraulic calculation (+${addon})">Yes, add it (+${addon})</option></select>'
-        f'<p class="field-hint">Paid with the balance, not the advance. Your permit office may ask for one.</p></div>', 'html.parser').div)
+        f'<p class="field-hint">Paid with the balance, not the advance (${price + addon} in all). Your permit office may ask for one; your builder checks and signs it.</p></div>', 'html.parser').div)
     doc.select_one('[name="message"]')['value'] = f'QUICK POOL PLAN ORDER (${price}).'
     doc.select_one('.form-reply').string = 'We confirm your order by email.'
     privacy = doc.select_one('#form-privacy')
@@ -1685,7 +1694,8 @@ def build_quick_plan():
         ('Site plan', 'Pool, spa, deck, equipment pad and pool barrier on your lot, with setbacks to the property lines and the house, from your survey.'),
         ('Pool layout and dimensions', 'Pool and spa outline, steps, bench and depths, with main drains, skimmers, returns and lights, all dimensioned.'),
         ('Sections', 'Long and cross sections through the pool and spa: depths, steps, bench, coping, deck and water line.'),
-        ('Plumbing and equipment layout', 'Suction and return lines with pipe sizes, the equipment pad and a plumbing schematic.'),
+        ('Plumbing and equipment layout', 'Suction and return lines with pipe sizes, the equipment pad and a plumbing schematic. Pipe sizes and equipment are shown for your builder to confirm.'),
+        ('Your permit office’s checklist', 'Name your county and town in the order, or send the checklist, and we tell you by email which items on it the set covers.'),
         ('One round of changes', 'Mark up the VOID set and we draw your changes before the final files.'),
         ('PDF + DWG files', 'The PDF set for your permit submission and the DWG files for your builder.'),
     ]
@@ -1698,7 +1708,7 @@ def build_quick_plan():
                # Phones read top to bottom: the sheets come first, then the add-on, then what is not included.
                f'<div><ol class="sheet-list">{sheet_rows(rows)}</ol>'
                f'<div class="set-list" id="addon"><p class="set-title">Optional add-on: ${addon}</p><ul><li>Pump head (TDH) and hydraulic calculation</li></ul>'
-               '<p class="set-note">Flow rate and turnover, pipe velocities and the total dynamic head, set out line by line from the pipe runs, fittings and equipment on your plan, on your permit office’s worksheet where it publishes one, for your builder to check and sign. Choose it in the order form; you pay it with the balance.</p></div>'
+               f'<p class="set-note">Flow rate and turnover, pipe velocities and the total dynamic head, set out line by line from the pipe runs, fittings and equipment on your plan, on your permit office’s worksheet where it publishes one. Your licensed pool builder checks it, takes responsibility for the hydraulic design and signs it; where your permit office requires an engineer for it, a Professional Engineer licensed in your state must direct that work and seal it. JEBN does not sign or seal calculations. Building the pool yourself? Ask your permit office who may sign it before you add it. Choose it in the order form; you pay it with the balance (${price + addon} in all with the set).</p></div>'
                f'<div class="set-list not-included"><p class="set-title">Not included</p><ul>{not_html}</ul><p class="set-note">Need one of these? <a href="/#contact">Ask for a free quote</a>.</p></div>'
                '</div></div></section>')
 
@@ -1711,7 +1721,7 @@ def build_quick_plan():
     uses_html = ''.join(f'<li><strong>{k}</strong>{v}</li>' for k, v in uses_items)
     uses = ('<section class="section inputs-section" id="uses" aria-labelledby="uses-heading"><div class="wrap input-grid"><div>'
             '<span class="eyebrow">WHAT THE SET IS FOR</span><h2 id="uses-heading">Price, permit and build your pool with one set.</h2>'
-            '<p>One set of drawings does three jobs: you work out the cost with it, you apply for your permit with it, and your builder builds from it.</p>'
+            '<p>One set of swimming pool plans does three jobs: you work out the cost with it, you apply for your permit with it, and your builder builds from it.</p>'
             f'<p>{seal_short()}</p><a class="text-link" href="#contact">Order my pool plan →</a></div>'
             f'<ul class="input-list">{uses_html}</ul></div></section>')
 
@@ -1736,7 +1746,8 @@ def build_quick_plan():
         ('When does the clock start?', f'When we have the ${adv} advance and your survey with the pool and equipment pad marked. The VOID set to check reaches you within 12 hours, the final files within 24 hours.'),
     ] + ([('Which files can I attach?', 'PDF, JPG or PNG, up to 10 MB in all. Larger files, or files you find later, can go by email with your order reference.')] if FILE_UPLOADS else []) + [
         (f'What does the ${price} cover?', 'One residential inground pool, with an attached spa if you want one: site plan, pool layout and dimensions, sections, plumbing and equipment layout, one round of changes, and the PDF and DWG files.'),
-        ('Can you add the hydraulic calculation?', f'Yes, as an option for ${addon}: flow rate and turnover, pipe velocities and the pump head (TDH), on your permit office’s worksheet where it publishes one. Choose it in the order form and pay it with the balance. It is calculated from the pipe sizes and equipment on your plan, for your builder to check and sign. Where your permit office asks for sealed calculations, a Professional Engineer licensed in your state must direct that work.'),
+        ('Can you add the hydraulic calculation?', f'Yes, as an option for ${addon}, so the set with the calculation is ${price + addon}: ${adv} to start and ${bal + addon} after you check the set. It sets out flow rate and turnover, pipe velocities and the pump head (TDH), on your permit office’s worksheet where it publishes one, from the pipe sizes and equipment on your plan. Your licensed pool builder checks it, takes responsibility for the hydraulic design and signs it. Where your permit office asks for sealed calculations, a Professional Engineer licensed in your state must direct that work and seal it. JEBN does not sign or seal calculations.'),
+        ('Are these pool blueprints or stock plans?', 'Pool blueprints drawn for your lot, not stock plans: your pool, your setbacks and your equipment pad, from your survey. The same set is the construction plan your builder works from. Structural design of the shell is by others.'),
         ('Can you draw a water feature or a detached spa?', 'Yes, quoted separately. Mention it in the order form, or ask for a free quote on the home page.'),
         ('Can I work out the pool cost from the set?', 'Yes. The sizes, depths, deck, equipment pad and pipe sizes are on the set, so you can make your own estimate or have two or three builders price the same pool.'),
     ]
