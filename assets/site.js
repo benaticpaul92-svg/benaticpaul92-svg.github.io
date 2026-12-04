@@ -54,6 +54,20 @@
     }, { threshold: 0.05 }).observe(contact);
   }
 
+  // A file's contents as base64 text, for the URL-encoded request.
+  function fileData(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result);
+        const comma = text.indexOf(",");
+        if (comma < 0) reject(new Error("unreadable")); else resolve(text.slice(comma + 1));
+      };
+      reader.onerror = () => reject(reader.error || new Error("unreadable"));
+      reader.readAsDataURL(file);
+    });
+  }
+
   function endpointIsReady(value) {
     return typeof value === "string" &&
       /^https:\/\/script\.google\.com\/macros\/s\/[a-z0-9_-]{20,200}\/exec$/i.test(value) &&
@@ -126,8 +140,22 @@
         setStatus("Thank you. Your enquiry has been received. Your reference and next steps are below.", "success");
       } catch { /* Nothing to do. */ }
     }
+    // Display only: whether the files attached on the order page reached us.
+    function showFileResult(count, received) {
+      try {
+        const note = nextSteps && nextSteps.querySelector("[data-files-note]");
+        if (!note) return;
+        note.textContent = received
+          ? `We received your ${count === 1 ? "file" : `${count} files`}.`
+          : "Your files did not come through. Please email them with the link here.";
+        note.dataset.state = received ? "ok" : "error";
+        note.hidden = false;
+      } catch { /* Nothing to do. */ }
+    }
     function hideNextSteps() {
       emailLink.hidden = false;
+      const filesNote = nextSteps && nextSteps.querySelector("[data-files-note]");
+      if (filesNote) { filesNote.hidden = true; filesNote.textContent = ""; }
       if (!nextSteps) return;
       nextSteps.hidden = true;
       // Nothing from the earlier request stays behind in the page.
@@ -200,6 +228,18 @@
       data.set("page", location.pathname); // Never forward a full URL/query to analytics.
       data.set("page_title", document.title);
       data.set("subject", "JEBN website project enquiry");
+      // Files attached on the order page, only when the receiving script accepts them (site-config.js).
+      // Names and sizes are part of the repeat check below; the contents are added just before sending.
+      const picked = config.fileUploads === true && typeof form.jebnUploads === "function" ? form.jebnUploads() : [];
+      if (picked.length) {
+        data.set("file_count", String(picked.length));
+        picked.forEach((item, i) => {
+          data.set(`file_${i + 1}_name`, item.file.name.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 120));
+          data.set(`file_${i + 1}_type`, item.type);
+          data.set(`file_${i + 1}_kind`, item.kind === "survey" ? "survey" : "other");
+          data.set(`file_${i + 1}_size`, String(item.file.size));
+        });
+      }
       const query = new URLSearchParams(location.search);
       // Current-page campaign labels only; no cookies, click IDs or cross-page storage.
       for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
@@ -219,8 +259,20 @@
       form.setAttribute("aria-busy", "true");
       setStatus("Submitting your enquiry…", "sending");
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), config.formTimeoutMs || 45000);
+      const timeout = setTimeout(() => controller.abort(), (picked.length ? config.uploadTimeoutMs : config.formTimeoutMs) || 45000);
       try {
+        if (picked.length) {
+          setStatus("Sending your order and files. This can take a minute…", "sending");
+          for (const [i, item] of picked.entries()) {
+            try {
+              data.set(`file_${i + 1}_data`, await fileData(item.file));
+            } catch {
+              const error = new Error("File could not be read");
+              error.unreadable = true;
+              throw error;
+            }
+          }
+        }
         const response = await fetch(config.formEndpoint, {
           method: "POST",
           body: data,
@@ -243,6 +295,7 @@
           const error = new Error("Form was not accepted");
           error.status = ["BUSY", "RATE_LIMITED"].includes(result?.code) ? 429 : response.status;
           error.invalid = result?.code === "INVALID_INPUT";
+          error.invalidFile = result?.code === "INVALID_FILE";
           throw error;
         }
         completed = true;
@@ -253,6 +306,7 @@
         restart.hidden = false;
         setStatus("Thank you. Your enquiry has been received. We’ll reply by email.", "success");
         showNextSteps();
+        if (picked.length) showFileResult(picked.length, result.files === picked.length);
         // Only accepted submissions emit this event. The optional Google Ads
         // adapter also requires enabled settings, consent and a conversion label.
         // Field values and email addresses never enter dataLayer.
@@ -271,6 +325,8 @@
         if (error.name === "AbortError") message = "The connection timed out, so we cannot confirm whether your enquiry arrived. Your details are still here. Please use the email option if you need to follow up.";
         if (error.status === 429) message = "Online enquiries are temporarily busy. Your details are still here. Please try later or use the email option below.";
         if (error.invalid) message = "We could not accept these details. Please check your email address and remove any unusual characters, then try again or use the email option below.";
+        if (error.invalidFile) message = "We could not accept one of your files. Please attach PDF, JPG or PNG files, 10 MB in all, or remove the files and email them after you order.";
+        if (error.unreadable) message = "One of your files could not be read. Please remove it and attach it again, or email it after you order.";
         setStatus(message, "error");
       } finally {
         clearTimeout(timeout);

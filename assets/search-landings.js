@@ -3,14 +3,142 @@
   'use strict';
   const form = document.querySelector('[data-search-enquiry]');
   if (form) {
+    // Files chosen on the order page: { file, kind, type }. Filled only when uploads are switched on.
+    const picked = [];
+    // Order page answers (fields marked data-detail) go into the message as "Label: answer" lines,
+    // so the receiving script needs no new fields for them.
+    const lines = () => {
+      const out = Array.from(form.querySelectorAll('[data-detail]'))
+        .map((el) => [el.dataset.detail, el.value.replace(/\s+/g, ' ').trim()])
+        .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+      if (picked.length) out.push('Files attached: ' + picked.map((item) => `${item.file.name.replace(/[\u0000-\u001f\u007f]/g, ' ')} (${item.kind === 'survey' ? 'survey' : 'other'})`).join(', '));
+      return out;
+    };
     // Keep optional notes useful to the existing receipt-based enquiry receiver.
     const sync = () => {
       const notes = form.elements.project_notes.value.trim();
       form.elements.message.value = form.dataset.messageLead
-        ? `${form.dataset.messageLead}\nProject details: ${notes || 'None given.'}`
+        ? [form.dataset.messageLead, ...lines(), `Project details: ${notes || 'None given.'}`].join('\n')
         : `${form.dataset.searchEnquiry} quote request.\nProject details: ${notes || 'Please help me confirm the drawing scope.'}`;
     };
     form.addEventListener('input', sync, true);
+    form.addEventListener('change', sync, true);
+    // Email: one tap adds a common ending to what the visitor typed before the @.
+    const emailEnds = form.querySelector('[data-email-ends]');
+    if (emailEnds && form.elements.email) {
+      emailEnds.hidden = false;
+      emailEnds.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-email-end]');
+        if (!button) return;
+        const box = form.elements.email;
+        const local = box.value.split('@')[0].replace(/\s+/g, '');
+        if (local) {
+          box.value = local + button.dataset.emailEnd;
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        box.focus();
+      });
+    }
+    // Order tabs: one panel at a time; arrow keys move between tabs.
+    const tabs = Array.from(form.querySelectorAll('[role="tab"]'));
+    const show = (tab, focus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t, false));
+      t.addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        const to = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+        if (to >= 0) { event.preventDefault(); show(tabs[to], true); }
+      });
+    });
+    form.addEventListener('click', (event) => {
+      const next = event.target.closest('[data-tab-next]');
+      const tab = next && document.getElementById(next.dataset.tabNext);
+      if (tab) show(tab, true);
+    });
+    const brand = form.querySelector('#order-brand');
+    const brandOther = form.querySelector('[data-brand-other]');
+    const brandSync = () => {
+      if (!brand || !brandOther) return;
+      brandOther.hidden = brand.value !== 'Other';
+      if (brandOther.hidden) brandOther.querySelector('input').value = '';
+    };
+    if (brand) brand.addEventListener('change', () => { brandSync(); sync(); });
+    // File attachments. Checked here first; the receiving script checks them again.
+    const MAX_TOTAL = 10 * 1024 * 1024;
+    const MAX_FILES = 6;
+    const errorBox = form.querySelector('[data-upload-error]');
+    const say = (text) => { if (errorBox) { errorBox.textContent = text; errorBox.hidden = !text; } };
+    const fileType = (file) => {
+      const n = file.name.toLowerCase();
+      if (file.type === 'application/pdf' || /\.pdf$/.test(n)) return 'application/pdf';
+      if (file.type === 'image/jpeg' || /\.jpe?g$/.test(n)) return 'image/jpeg';
+      if (file.type === 'image/png' || /\.png$/.test(n)) return 'image/png';
+      return '';
+    };
+    const mb = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
+    const render = () => {
+      form.querySelectorAll('[data-upload-list]').forEach((list) => {
+        list.textContent = '';
+        picked.filter((item) => item.kind === list.dataset.uploadList).forEach((item) => {
+          const li = document.createElement('li');
+          const name = document.createElement('span');
+          name.textContent = `${item.file.name} · ${mb(item.file.size)}`;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'Remove';
+          remove.setAttribute('aria-label', `Remove ${item.file.name}`);
+          remove.addEventListener('click', () => { picked.splice(picked.indexOf(item), 1); say(''); render(); sync(); });
+          li.append(name, ' ', remove);
+          list.append(li);
+        });
+      });
+    };
+    const add = (input) => {
+      const problems = [];
+      Array.from(input.files || []).forEach((file) => {
+        const type = fileType(file);
+        const total = picked.reduce((sum, item) => sum + item.file.size, 0);
+        if (!type) problems.push(`${file.name}: please use PDF, JPG or PNG.`);
+        else if (!file.size) problems.push(`${file.name}: this file is empty.`);
+        else if (picked.length >= MAX_FILES) problems.push(`${file.name}: up to ${MAX_FILES} files can be attached.`);
+        else if (total + file.size > MAX_TOTAL) problems.push(`${file.name}: attachments are limited to 10 MB in all. Email larger files after you order.`);
+        else picked.push({ file, kind: input.dataset.upload, type });
+      });
+      input.value = '';
+      say(problems.join(' '));
+      render();
+      sync();
+    };
+    // The settings (site-config.js) load after this script; uploads start once they are there.
+    let uploadsOn = false;
+    const startUploads = () => {
+      if (uploadsOn || (window.JEBN_CONFIG || {}).fileUploads !== true) return; // the receiving script does not take files yet
+      uploadsOn = true;
+      form.querySelectorAll('[data-upload-box]').forEach((box) => { box.hidden = false; });
+      form.querySelectorAll('[data-upload-off]').forEach((note) => { note.hidden = true; });
+      form.querySelectorAll('input[data-upload]').forEach((input) => input.addEventListener('change', () => add(input)));
+      form.jebnUploads = () => picked.map((item) => ({ file: item.file, kind: item.kind, type: item.type }));
+    };
+    if (form.querySelector('[data-upload-box]')) {
+      if (window.JEBN_CONFIG) startUploads();
+      else document.addEventListener('DOMContentLoaded', startUploads, { once: true });
+    }
+    form.addEventListener('reset', () => {
+      picked.length = 0;
+      say('');
+      render();
+      if (tabs[0]) show(tabs[0], false);
+      queueMicrotask(brandSync);
+    });
     // The enquiry receiver refuses control characters (and tabs in one-line fields); send spaces instead.
     const clean = () => {
       form.querySelectorAll('input[type="text"]').forEach((el) => { const v = el.value.replace(/[\u0000-\u001f\u007f]/g, ' '); if (v !== el.value) el.value = v; });

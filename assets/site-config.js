@@ -8,6 +8,10 @@ window.JEBN_CONFIG = Object.freeze({
   // Recipients live only in the private Apps Script project, never in this file.
   formEndpoint: "https://script.google.com/macros/s/AKfycbwMn4UD2xAbhB7b9x8Lr6p5sa7M62Wbn5iZyYzMGOkcTh8yXV3g1BmcQcgKmDcfahc/exec",
   formTimeoutMs: 45000,
+  // Files attached on the order page are sent only when this is true. Turn it on only after the receiving
+  // script that accepts files is deployed and tested (form-upgrade-held/README.md); the older script refuses them.
+  fileUploads: false,
+  uploadTimeoutMs: 240000,
   googleAds: Object.freeze({
     // Google Ads base tag and conversion label (public values).
     enabled: true,

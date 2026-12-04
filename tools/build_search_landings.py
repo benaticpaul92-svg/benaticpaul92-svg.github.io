@@ -1539,6 +1539,72 @@ def remove_offline_pages():
 QUICK = json.loads((ROOT/'tools/data/quick-pool-plan.json').read_text())
 
 
+# Order form extras (Martin, 4 Dec 2026): quick email endings, three tabs (survey, soil and equipment,
+# pool and spa) and file attachments. Every tab field is optional. The fields have no name: the page
+# script writes the filled ones into the message, so the current receiving script keeps working.
+# Files are sent only when site-config.js says the receiving script accepts them (fileUploads: true).
+EMAIL_ENDS = ('<div class="email-ends" data-email-ends="" hidden=""><span class="email-ends-label">Tap to finish your email:</span>'
+              + ''.join(f'<button type="button" data-email-end="{d}">{d}</button>' for d in ('@gmail.com', '@yahoo.com', '@outlook.com', '@icloud.com'))
+              + '</div>')
+FILE_ACCEPT = 'application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png'
+# The same switch the page script reads, so the page text and the form agree.
+FILE_UPLOADS = bool(re.search(r'^\s*fileUploads:\s*true\b', (ROOT/'assets/site-config.js').read_text(), re.M))
+
+
+def upload_box(kind, label, hint, off_text):
+    return (f'<div class="upload-box" data-upload-box="{kind}" hidden=""><label for="file-{kind}">{label}</label>'
+            f'<p class="field-hint" id="file-{kind}-hint">{hint}</p>'
+            f'<input type="file" id="file-{kind}" accept="{FILE_ACCEPT}" multiple="" data-upload="{kind}" aria-describedby="file-{kind}-hint">'
+            f'<ul class="upload-list" data-upload-list="{kind}"></ul></div>'
+            f'<p class="upload-off" data-upload-off="">{off_text}</p>')
+
+
+def detail(id_, label, placeholder='', mode='text', maxlength=40, full=False, key=None):
+    im = ' inputmode="decimal"' if mode == 'decimal' else ''
+    return (f'<div class="form-group{" full" if full else ""}"><label for="{id_}">{label}</label>'
+            f'<input id="{id_}" type="text"{im} maxlength="{maxlength}" placeholder="{placeholder}" data-detail="{key or label}"></div>')
+
+
+def order_tabs():
+    tabs = [('survey', '1. Survey'), ('equipment', '2. Soil &amp; equipment'), ('pool', '3. Pool &amp; spa')]
+    buttons = ''.join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" aria-selected="{"true" if i == 0 else "false"}"'
+                      f'{"" if i == 0 else " tabindex=\"-1\""}>{t}</button>' for i, (k, t) in enumerate(tabs))
+    survey = upload_box('survey', 'Your survey or site plan, with the pool and equipment pad marked',
+                        'A hand sketch on the survey is fine, and so is a phone photo. Add house plans if you have them. PDF, JPG or PNG.',
+                        'After you order, you email us your survey or site plan with the pool and the equipment pad marked. A hand sketch on the survey is fine.')
+    other = upload_box('other', 'Soil report and other documents (if you have them)',
+                       'For example a soil report, HOA rules or photos of the yard.',
+                       'Email your soil report and other documents with the same email, if you have them.')
+    brands = ''.join(f'<option>{b}</option>' for b in ('Pentair', 'Hayward', 'Jandy', 'Other'))
+    panel_equipment = (other
+        + '<div class="form-row">'
+        + f'<div class="form-group"><label for="order-brand">Pool equipment brand</label><select id="order-brand" data-detail="Pool equipment brand">'
+          f'<option value="">No preference</option>{brands}</select></div>'
+        + detail('order-pad-distance', 'Pool to equipment pad (ft)', 'e.g. 15', 'decimal', 10)
+        + '</div>'
+        + '<div class="form-group" data-brand-other="" hidden=""><label for="order-brand-other">Which brand?</label>'
+          '<input id="order-brand-other" type="text" maxlength="60" data-detail="Brand named"></div>'
+        + detail('order-pad-place', 'No drawing of the pad? Say where it goes', 'e.g. left side of the house, next to the AC unit', 'text', 160, True, 'Equipment pad location'))
+    panel_pool = ('<div class="form-row">' + detail('order-length', 'Pool length (ft)', 'e.g. 32', 'decimal', 10)
+        + detail('order-width', 'Pool width (ft)', 'e.g. 16', 'decimal', 10) + '</div>'
+        + '<div class="form-row">' + detail('order-shallow', 'Shallow end depth (ft)', 'e.g. 3.5', 'decimal', 10)
+        + detail('order-deep', 'Deep end depth (ft)', 'e.g. 6', 'decimal', 10) + '</div>'
+        + '<div class="form-row"><div class="form-group"><label for="order-spa">Spa</label><select id="order-spa" data-detail="Spa">'
+          '<option value="">Select if you like</option><option>No spa</option><option>Raised spa</option><option>Spa level with the pool</option><option>Not sure</option></select></div>'
+        + detail('order-spa-size', 'Spa size (ft)', 'e.g. 7 x 7', 'text', 20) + '</div>'
+        + '<div data-pool-notes=""></div>')
+    nxt = lambda k, t: f'<button type="button" class="tab-next" data-tab-next="tab-{k}">Next: {t} <span aria-hidden="true">→</span></button>'
+    panels = [('survey', survey + nxt('equipment', 'soil &amp; equipment')),
+              ('equipment', panel_equipment + nxt('pool', 'pool &amp; spa')),
+              ('pool', panel_pool)]
+    body = ''.join(f'<div class="tab-panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden=\"\""}>{h}</div>'
+                   for i, (k, h) in enumerate(panels))
+    return ('<div class="order-tabs" data-order-tabs="">'
+            '<p class="order-tabs-intro">Your drawings, and anything you know. All optional: skip what your drawings already show.</p>'
+            f'<div class="tab-list" role="tablist" aria-label="Order details">{buttons}</div>{body}'
+            '<p class="upload-error" data-upload-error="" role="alert" hidden=""></p></div>')
+
+
 def build_quick_plan():
     """Fixed-price residential pool plan: order form, Payoneer advance link after the order is accepted, samples, FAQ.
     The only page with a price on it (Martin, 4 Dec 2026). Drafting only: no seal, no structural design."""
@@ -1558,18 +1624,26 @@ def build_quick_plan():
     steps_html = ('<div class="next-steps" data-next-steps="" hidden=""><h3>Your order is in. Next:</h3><ol>'
                   '<li>Your reference is <strong data-enquiry-ref=""></strong>. We confirm your order by email to <strong data-enquiry-email=""></strong>.</li>'
                   f'<li>{pay}</li>'
-                  f'<li><a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">Email your survey, soil report and house plans</a> to {EMAIL} with your reference in the subject.</li>'
-                  f'<li>Within 12 hours of the advance and all three documents, you receive the full set marked VOID to check. Approve it and pay the ${bal} balance, and the final PDF and DWG files reach you within 24 hours of the start.</li>'
+                  f'<li><strong class="files-note" data-files-note="" hidden=""></strong> <a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">Email anything you did not attach</a> to {EMAIL} with your reference in the subject: your survey with the pool and equipment pad marked, and a soil report if you have one.</li>'
+                  f'<li>Within 12 hours of the advance and your survey, you receive the full set marked VOID to check. Approve it and pay the ${bal} balance, and the final PDF and DWG files reach you within 24 hours of the start.</li>'
                   '</ol></div>')
-    doc = BeautifulSoup(form('QUICK POOL PLAN ORDER', notes_placeholder='e.g. 16 x 32 ft pool with raised spa, 3.5 to 5.5 ft deep, Hillsborough County'), 'html.parser')
+    doc = BeautifulSoup(form('QUICK POOL PLAN ORDER', notes_placeholder='e.g. freeform shape, sun shelf, steps, county'), 'html.parser')
     fm = doc.form
     fm['aria-label'] = 'Pool plan order'
     fm['data-submit-label'] = 'Place my order'
     fm['data-message-lead'] = f'QUICK POOL PLAN ORDER (${price}).'
     fm['data-sent-label'] = 'Order placed'
     doc.select_one('legend').string = 'Your pool plan order'
-    doc.select_one('.form-intro').string = f'Send this form to place your order. Next you pay the ${adv} advance and email your survey, soil report and house plans.'
-    doc.select_one('label[for="enquiry-notes"]').string = 'Your pool: size, shape, depths, spa (optional)'
+    doc.select_one('.form-intro').string = f'Send this form to place your order, then pay the ${adv} advance.'
+    notes = doc.select_one('#enquiry-notes')
+    doc.select_one('label[for="enquiry-notes"]').string = 'Anything else? (optional)'
+    notes['maxlength'] = '4000'   # leaves room in the 6000-character message for the tab answers
+    email_box = doc.select_one('#enquiry-email')
+    email_box['autocapitalize'] = 'none'; email_box['autocorrect'] = 'off'; email_box['spellcheck'] = 'false'
+    email_box.find_parent('div', class_='form-row').insert_after(BeautifulSoup(EMAIL_ENDS, 'html.parser').div)
+    notes_group = notes.find_parent('div').extract()
+    doc.select_one('#enquiry-location').find_parent('div').insert_after(BeautifulSoup(order_tabs(), 'html.parser').div)
+    doc.select_one('[data-pool-notes]').replace_with(notes_group)
     doc.select_one('[name="message"]')['value'] = f'QUICK POOL PLAN ORDER (${price}).'
     doc.select_one('.form-reply').string = 'We confirm your order by email.'
     privacy = doc.select_one('#form-privacy')
@@ -1582,10 +1656,10 @@ def build_quick_plan():
     strip = ' · '.join(f'<span>{x}</span>' for x in (f'${price}', 'Review set in 12 hours', 'Final files in 24 hours', 'No seal'))
     hero_html = (f'<section class="search-hero blue" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}'
                  f'<span class="eyebrow">QUICK POOL PLAN · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
-                 '<p class="lead">One residential inground pool, drawn from your survey, soil report and house plans: site plan, pool layout and dimensions, sections, plumbing and equipment layout. PDF and DWG files.</p>'
+                 '<p class="lead">One residential inground pool, drawn from your survey (plus a soil report and house plans if you have them): site plan, pool layout and dimensions, sections, plumbing and equipment layout. PDF and DWG files.</p>'
                  f'<p class="hero-strip">{strip}</p><div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a><a class="text-link" href="#samples">See sample sheets ↓</a></div></div>\n'
                  f'<aside class="quote-panel" id="contact" aria-labelledby="contact-heading"><span class="eyebrow">${adv} TO START · ${bal} ON APPROVAL</span><h2 id="contact-heading" tabindex="-1">Order your pool plan.</h2>{order_form}</aside>\n'
-                 f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The clock starts when the ${adv} advance and all three documents are in: the survey, the soil report and the house plans. You get the VOID review set within 12 hours and the final files within 24 hours. '
+                 f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The clock starts when the ${adv} advance and your survey are in, with the pool and equipment pad marked. You get the VOID review set within 12 hours and the final files within 24 hours. '
                  'JEBN does not seal drawings. Where your permit needs an engineer’s seal, the engineer’s work takes additional time, and so does permit approval.</p>'
                  f'<p class="search-contact">Your contact: <strong>Benatic Paul Martin</strong><br>{COMPANY} · <a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="/about/">About {COMPANY}</a></p></div></div></section>')
 
@@ -1606,9 +1680,9 @@ def build_quick_plan():
                f'<a class="text-link" href="#contact">Order this set →</a></div><ol class="sheet-list">{sheet_rows(rows)}</ol></div></section>')
 
     steps = [
-        ('Place your order', 'Send the form on this page: your name, email, where the pool is and the pool you want.'),
+        ('Place your order', 'Send the form on this page: your name, email and where the pool is. Add pool sizes if your drawings do not show them.'),
         (f'Pay ${adv} to start', 'Pay the advance by card or bank through a secure Payoneer link. Payoneer emails you a receipt.'),
-        ('Send three documents', 'Email your survey, soil report and house plans with your order reference. The clock starts when the advance and all three documents are in.'),
+        ('Send your survey', ('Attach your survey to the order, or email it' if FILE_UPLOADS else 'Email your survey') + ' with your order reference. Mark where the pool and the equipment pad go. Add a soil report if you have one. The clock starts when the advance and the survey are in.'),
         (f'Check, then pay ${bal}', f'Within 12 hours you receive the full set marked VOID. Check it and ask for your round of changes, then pay the ${bal} balance. The final PDF and DWG files reach you within 24 hours.'),
     ]
     how = (f'<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">FROM ORDER TO FINAL FILES</span>'
@@ -1618,8 +1692,9 @@ def build_quick_plan():
 
     faq = [
         ('Is the set sealed by an engineer?', f'No. {seal_short()} This ${price} set is drafting only.'),
-        ('When does the clock start?', f'When we have the ${adv} advance and all three documents: the survey, the soil report and the house plans. The VOID review set reaches you within 12 hours, the final files within 24 hours.'),
-        ('What if a document is missing?', 'Say so in the order form. We tell you by email what we need before the clock starts.'),
+        ('When does the clock start?', f'When we have the ${adv} advance and your survey with the pool and equipment pad marked. The VOID review set reaches you within 12 hours, the final files within 24 hours.'),
+        ('What if I have no soil report or house plans?', 'Order anyway. The survey with the pool and equipment pad marked is what we need to start. We tell you by email if anything else is needed.'),
+    ] + ([('Which files can I attach?', 'PDF, JPG or PNG, up to 10 MB in all. Larger files, or files you find later, can go by email with your order reference.')] if FILE_UPLOADS else []) + [
         (f'When do I pay the ${bal} balance?', f'After you receive the full set marked VOID and have checked it. The final PDF and DWG files go out as soon as the ${bal} comes in. Approve and pay on the day you get the VOID set and you have them within 24 hours of the start.'),
         ('How do I pay?', 'Through a secure Payoneer payment link, by card or bank transfer. Payoneer emails you a receipt.'),
         (f'What does the ${price} cover?', 'One residential inground pool, with an attached spa if you want one: site plan, pool layout and dimensions, sections, plumbing and equipment layout, one round of changes, and the PDF and DWG files.'),

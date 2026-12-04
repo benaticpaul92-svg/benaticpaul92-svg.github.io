@@ -428,3 +428,29 @@ html:has(#privacy-choices:not([hidden])){scroll-padding-bottom:calc(var(--consen
 @media(max-width:440px){.search-landing .quote-panel textarea[name=project_notes]{min-height:5.4rem}}
 /* Nearby states row: each link stays on one line with its dot */
 .nearby-line .nb{white-space:nowrap}
+/* 4 Dec 2026: order form extras on /quick-pool-plan/ (email endings, three tabs, file attachments) */
+.quote-panel .email-ends{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:-.35rem 0 .8rem}
+.quote-panel .email-ends[hidden]{display:none}
+.quote-panel .email-ends-label{font-size:.72rem;color:#4b5d6b;margin-right:.1rem}
+.quote-panel .email-ends button{font:600 .78rem/1 Arial,Helvetica,sans-serif;color:var(--blue);background:#eef5fa;border:1px solid var(--line);border-radius:999px;padding:.5rem .6rem;min-height:2.2rem;cursor:pointer}
+.quote-panel .email-ends button:hover{background:#dcebf5}
+.quote-panel .order-tabs{margin:.4rem 0 .9rem;border:1px solid var(--line);border-radius:.3rem;padding:.8rem .8rem .3rem;background:#f7fafc}
+.quote-panel .order-tabs-intro{font-size:.78rem;margin:0 0 .6rem;color:#4b5d6b}
+.quote-panel .tab-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin-bottom:.8rem}
+.quote-panel [role=tab]{font:700 .78rem/1.25 Arial,Helvetica,sans-serif;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:.3rem;padding:.55rem .4rem;min-height:2.75rem;cursor:pointer;text-align:center}
+.quote-panel [role=tab][aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.quote-panel .tab-panel[hidden]{display:none}
+.quote-panel .form-group.full{grid-column:1/-1}
+.quote-panel .field-hint{font-size:.75rem;color:#4b5d6b;margin:.1rem 0 .45rem}
+.quote-panel .upload-box{margin-bottom:.75rem}
+.quote-panel .upload-box[hidden]{display:none}
+.quote-panel .upload-box input[type=file]{display:block;width:100%;font-size:.85rem;padding:.7rem;border:2px dashed var(--line);border-radius:.3rem;background:#fff;min-height:auto;cursor:pointer}
+.quote-panel .upload-list{list-style:none;margin:.4rem 0 0;padding:0;font-size:.8rem}
+.quote-panel .upload-list li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.35rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.quote-panel .upload-list button{font-size:.75rem;color:var(--accent);background:none;border:0;text-decoration:underline;padding:.4rem;min-height:2.2rem;cursor:pointer;flex-shrink:0}
+.quote-panel .upload-off{font-size:.82rem;margin:0 0 .75rem;padding:.6rem .7rem;background:#fff;border-left:3px solid var(--blue)}
+.quote-panel .upload-off[hidden],.quote-panel .upload-error[hidden],.quote-panel [data-brand-other][hidden]{display:none}
+.quote-panel .upload-error{font-size:.8rem;color:#9b1c1c;margin:.2rem 0 .6rem}
+.quote-panel .tab-next{font:700 .8rem/1 Arial,Helvetica,sans-serif;color:var(--blue);background:none;border:0;padding:.6rem 0;min-height:2.75rem;cursor:pointer;text-decoration:underline}
+.next-steps .files-note{font-family:inherit;letter-spacing:normal}.files-note[data-state=ok]{color:#1d6b3a}.files-note[data-state=error]{color:#9b1c1c}
+@media(max-width:400px){.quote-panel [role=tab]{font-size:.72rem;padding:.5rem .25rem}.quote-panel .order-tabs{padding:.7rem .55rem .2rem}}
