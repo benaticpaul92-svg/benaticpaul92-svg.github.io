@@ -5,5 +5,5 @@
   "addon": 149,
   "advance_link": "https://link.payoneer.com/Token?t=BBCC8E822FBB4AE29466822038DF4BF1&src=pl",
   "advance_link_note": "One Payoneer payment link for the $299 advance (Martin's ref Q111). Each link can be paid once: after Payoneer reports a payment, put the next unused link here and rebuild. The queue of unused links is kept privately outside this repo. Empty = the page says we email the payment link.",
-  "addon_note": "Optional pump head (TDH) and hydraulic calculation, added on request and paid with the balance (Martin, 4 Dec 2026: \"fully optional\")."
+  "addon_note": "Optional hydraulic calculation sheet drafting, from calculations the client's engineer or builder supplies (Martin, 4 Dec 2026), added on request and paid with the balance (Martin, 4 Dec 2026: \"fully optional\")."
 }
