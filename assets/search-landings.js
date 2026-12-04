@@ -296,6 +296,28 @@
     new MutationObserver(relabel).observe(form, { childList: true, subtree: true, characterData: true });
     document.addEventListener('DOMContentLoaded', relabel);
     relabel();
+    // Order page: when the order cannot be sent online, the way to order by email sits right under the message
+    // (the email link under the button is a screen and a half further down) and says how payment then works.
+    if (form.dataset.receivedText) {
+      const status = form.querySelector('[data-form-status]');
+      const draft = form.querySelector('[data-email-draft]');
+      if (status && draft) {
+        const backup = document.createElement('p');
+        backup.className = 'order-backup';
+        backup.hidden = true;
+        const link = document.createElement('a');
+        link.textContent = 'Email this order to us instead →';
+        link.addEventListener('click', () => { link.href = draft.href; });
+        backup.append(link, ' The email carries what you typed. We reply with your order reference and the link to pay the $299 advance.');
+        status.after(backup);
+        const update = () => {
+          backup.hidden = status.dataset.state !== 'error';
+          if (!backup.hidden) link.href = draft.href;
+        };
+        new MutationObserver(update).observe(status, { attributes: true, attributeFilter: ['data-state'] });
+        update();
+      }
+    }
   }
   // State picker: go to the chosen state page.
   const jump = document.querySelector('[data-state-jump]');

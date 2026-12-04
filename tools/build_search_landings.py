@@ -1150,7 +1150,7 @@ def build_404():
     lis = ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
     # Ad display paths (jebnengineering.com/pool-plans/...) are not pages; the page script sends a visitor who types one
     # to the page that ad leads to. Online states only.
-    shown = {'24-hours': '/quick-pool-plan/', 'permit-drawings': '/services/pool-permit-drawings/', 'contractors': '/pool/'}
+    shown = {'24-hours': '/quick-pool-plan/', 'permit-drawings': '/services/pool-permit-drawings/', 'contractors': '/pool/', 'who-seals': '/services/pool-engineering/'}
     shown.update({s: f'/states/{s}/' for s in STATES})
     shown_json = json.dumps(shown, separators=(',', ':'))
     body = f'''<section class="section prose-page" aria-labelledby="page-heading"><div class="wrap"><div class="prose"><span class="eyebrow">PAGE NOT FOUND</span><h1 id="page-heading">This page could not be found.</h1><p>The address may have changed or the page may have moved. Use one of these links, or send us your project details.</p><ul class="not-found-links" data-display-paths='{shown_json}'>{lis}</ul>{QUICK_LINK}<div class="actions"><a class="button primary" href="/#contact">Get my quote <span aria-hidden="true">→</span></a></div>{state_directory('Or choose your state')}</div></div></section>'''

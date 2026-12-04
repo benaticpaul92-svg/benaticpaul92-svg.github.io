@@ -466,3 +466,4 @@ html:has(#privacy-choices:not([hidden])){scroll-padding-bottom:calc(var(--consen
 .search-landing .search-hero .quick-link a{color:#8fdcea;text-decoration:underline}
 .search-landing .email-fix:empty{margin:0}
 .search-landing .email-fix button{display:inline-flex;align-items:center;min-height:2.2rem;margin:.15rem .1rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:999px;background:#eef5fa;color:var(--blue);font:600 .8rem/1 Arial,Helvetica,sans-serif;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.search-landing .quote-panel .order-backup{font-size:.8125rem;line-height:1.5;margin:-.2rem 0 .8rem}.search-landing .quote-panel .order-backup a{display:inline-block;padding:.5rem 0;font-weight:700}
