@@ -222,8 +222,8 @@ def package_rows(state=None):
     return ''.join(f'<li><span class="sheet-number" aria-hidden="true">{i:02d}</span><div><h3>{label}</h3><p>{text}</p></div></li>' for i, (label, text) in enumerate(rows, 1))
 
 
-HERO_FACTS = [('Drawing preparation', '2 business days'), ('File delivery', 'DWG + PDF'), ('Engineer’s seal', 'Not included')]
-HERO_STRIP = '2 business days · DWG + PDF · Seal not included'
+HERO_FACTS = [('Drawing preparation', '2 business days'), ('File delivery', 'DWG + PDF'), ('Engineer’s seal', 'JEBN does not seal')]
+HERO_STRIP = '2 business days · DWG + PDF · JEBN does not seal'
 HERO_SMALL = 'For residential pool drawings, the 2 business days start when we have all project inputs. JEBN does not seal drawings. Where your permit needs an engineer’s seal, the engineer’s work takes additional time, and so does permit approval.'
 
 
@@ -619,7 +619,7 @@ SERVICES = [
       meta='Pool structural drawings drafted from your engineer’s design: shell sections, reinforcement schedules, raised walls and edge details. DWG and PDF files.',
       lead='Structural sheets for pools and spas: shell sections, reinforcement schedules and details for raised walls, special edges and attached spas, drafted from your engineer’s design or your builder’s standard details. The structural design belongs to the engineer. JEBN drafts the sheets and does not seal them.',
       package_heading='What the structural<br>sheets show.',
-      package_lead='Structural drawings matched to your pool, your site and the checklist from your permit office.',
+      package_lead='Structural sheets drawn from your engineer’s design, laid out to the checklist from your permit office.',
       rows=[
         ('Shell sections & reinforcement', 'Gunite or shotcrete shell sections with wall and floor reinforcement schedules, steps, benches and sun shelves, drawn from the engineer’s design.'),
         ('Soil & groundwater basis', 'The sheets state the soil basis the engineer gives: your geotechnical report where one exists, or the bearing value the engineer assumes.'),
@@ -902,7 +902,7 @@ TOPIC_STEPS = [
     ('Draft the set', 'We draw the sheets listed in your quote from the design, details and measurements you send. Your quote states the delivery date.'),
     DELIVERY_STEPS[2],
 ]
-TOPIC_FACTS = [('JEBN', 'Drafts the set'), ('File delivery', 'DWG + PDF'), ('Engineer’s seal', 'Not included')]
+TOPIC_FACTS = [('JEBN', 'Drafts the set'), ('File delivery', 'DWG + PDF'), ('Engineer’s seal', 'JEBN does not seal')]
 TOPIC_SMALL = 'Delivery time depends on the scope. Your quote states the delivery date.'
 TOPIC_SOURCES_NOTE = ('The statements on this page were checked against these official pages in November 2026. Codes, editions and local rules differ '
                       'and change, so confirm what applies with your permit office. This page is general information, not legal advice.')
@@ -939,7 +939,7 @@ def build_topic(t):
     nav = '<nav class="landing-nav" aria-label="Page sections"><div class="wrap"><a href="#package">What the set shows</a><a href="#roles">Who does what</a><a href="#inputs">What to send</a><a href="#faq">Questions</a><a href="#contact">Get my quote ↗</a></div></nav>'
     crumbs = crumbs_html([('/', 'Home'), ('/#more-services', 'Drawing sets'), ('', clean(t['nav_label']))])
     h1 = f'{clean(t["h1_main"])}<br><span>{clean(t["h1_sub"])}</span>'
-    body = (hero('USA / '+escape(t['nav_label'].upper()), h1, clean(t['lead']), form(t['title'], notes_placeholder=t.get('notes_placeholder'), extra_label=t.get('extra_label'), send=t.get('next_send')), crumbs, TOPIC_FACTS, TOPIC_SMALL, strip='DWG + PDF · Seal not included', form_heading=t.get('form_heading', 'Get your pool plan quote.')) + nav
+    body = (hero('USA / '+escape(t['nav_label'].upper()), h1, clean(t['lead']), form(t['title'], notes_placeholder=t.get('notes_placeholder'), extra_label=t.get('extra_label'), send=t.get('next_send')), crumbs, TOPIC_FACTS, TOPIC_SMALL, strip='DWG + PDF · JEBN does not seal', form_heading=t.get('form_heading', 'Get your pool plan quote.')) + nav
             + samples_section()
             + package_section(rows=pairs(t['shows']), heading=clean(t['shows_heading']), lead=clean(t['shows_intro']), links=links, typical=False)
             + info_section('roles', 'WHO DOES WHAT', clean(t['roles_heading']), clean(t['roles_intro']), pairs(t['roles']))
@@ -1180,7 +1180,7 @@ LANDSCAPE_WORK = [
     ('landscape-frontyard-villa.jpg', 'Front yard landscape design for a private villa', 'Front yard landscape, private villa', 'Full front-yard design integrating planting, hardscape and the entry approach into one buildable plan.'),
     ('landscape-villa-backyard.jpg', 'Private villa backyard landscape design', 'Private villa backyard', 'Complete backyard design with pergola, planting and outdoor living for a private villa.'),
     ('landscape-backyard-kids-pool.jpg', 'Backyard landscape with kids play area and pool', 'Backyard, kids’ play area and pool', 'Family backyard integrating a kids’ play area, lawn, planting and a swimming pool.'),
-    ('landscape-hardscape-pool-villa.jpg', 'Hardscape and swimming pool design for a private villa', 'Hardscape and pool, private villa', 'Integrated hardscape and swimming-pool design with water features for a private villa.'),
+    ('landscape-hardscape-pool-villa.jpg', 'Hardscape and swimming pool layout for a private villa', 'Hardscape and pool, private villa', 'Integrated hardscape and swimming-pool layout drawings with water features for a private villa.'),
     ('landscape-planting-commercial.jpg', 'Planting plan for a 40-acre commercial property', 'Planting plan, 40-acre commercial site', 'Large-scale planting plan and plant palette for a 40-acre commercial property.'),
     ('landscape-soft-hardscape-plan.jpg', '2D softscape planting plan and hardscape layout', 'Softscape and hardscape plan', 'Coordinated 2D softscape planting plan and hardscape layout.'),
 ]
@@ -1634,7 +1634,7 @@ def build_quick_plan():
     path = 'quick-pool-plan'
     canonical = f'{SITE}/{path}/'
     title = f'Swimming Pool Plans in 24 Hours, ${price} Flat'
-    description = (f'Residential pool plan set for ${price}: review set in 12 hours, final PDF + DWG in 24. Site plan, pool layout, sections, '
+    description = (f'Residential pool plan set for ${price}: full set to check in 12 hours, final PDF + DWG in 24 hours if you approve and pay the same day. Site plan, pool layout, sections, '
                    f'plumbing and equipment layout. ${adv} to start. Drafting only, no seal.')
     link = safe_url(q.get('advance_link', ''))
     if link:
@@ -1701,7 +1701,7 @@ def build_quick_plan():
     order_form = str(doc)
 
     crumbs = crumbs_html([('/', 'Home'), ('', 'Quick pool plan')])
-    facts = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in [('Price', f'${price} flat'), ('Full set to check', '12 hours'), ('Final files', '24 hours'), ('Engineer’s seal', 'Not included')])
+    facts = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in [('Price', f'${price} flat'), ('Full set to check', '12 hours'), ('Final files', '24 hours'), ('Engineer’s seal', 'JEBN does not seal')])
     strip = ' · '.join(f'<span>{x}</span>' for x in (f'${adv} to start', 'Full set to check in 12 hours', 'Final files in 24 hours', 'No seal'))
     hero_html = (f'<section class="search-hero blue" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}'
                  f'<span class="eyebrow">24-HOUR POOL PLANS &amp; BLUEPRINTS · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
@@ -1760,7 +1760,7 @@ def build_quick_plan():
 
     faq = [
         ('Will my county or town accept this set?', f'Your permit office decides approval, and what it asks for depends on where you build: some want extra sheets or local forms, a pump head (TDH) calculation, or an engineer’s seal and calculations. Put your county and town in the order form, or send your permit office’s checklist, and we tell you by email which items the set covers. Other drafting is quoted separately. If your permit office sends review comments, send them to us. {seal_short()}'),
-        ('Is the set sealed by an engineer?', f'No. {seal_short()} This ${price} set is drafting only.'),
+        ('Is the set sealed by an engineer?', f'No. {seal_short()} Permit offices may ask for one for raised walls, an attached spa, a vanishing edge, a pool on a structure, a pool near a footing, wall or slope, or difficult ground. This ${price} set is drafting only.'),
         ('What if something on the set is wrong?', f'You check the full set, marked VOID, before you pay the ${bal} balance. Mark up anything that is wrong or that you want changed, and we draw it in your round of changes before the final files go out.'),
         ('How do I pay, and is it safe?', f'Through a secure Payoneer payment link, by card or bank transfer. You pay on Payoneer’s own page, so your card or bank details go to Payoneer, not to us, and Payoneer emails you a receipt. {COMPANY} is a Florida limited liability company, document number {FLORIDA_DOCUMENT} at the Florida Division of Corporations.'),
         (f'When do I pay the ${bal} balance?', f'After you receive the full set marked VOID and have checked it. The final PDF and DWG files go out as soon as the ${bal} comes in. Approve and pay on the day you get the VOID set and you have them within 24 hours of the start.'),
