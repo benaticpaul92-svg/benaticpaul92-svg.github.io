@@ -74,6 +74,27 @@
       !/YOUR|PLACEHOLDER|DEPLOYMENT_ID/i.test(value);
   }
 
+  // Order pages: the short reference of an order placed in this browser tab, kept in the tab's session storage.
+  // Only the 8-character reference is kept, nothing typed in the form. The #order- ending of the address shows the
+  // payment step again only when it matches this note, so a shared, typed or copied address shows the normal form.
+  // If storage is blocked, the payment step shows only on the page where the order was placed.
+  const orderKey = "jebn-order";
+  function keptOrder() {
+    try {
+      const kept = sessionStorage.getItem(orderKey);
+      return typeof kept === "string" && /^[A-Z0-9]{8}$/.test(kept) ? kept : "";
+    } catch { return ""; }
+  }
+  function keepOrder(short) {
+    try {
+      sessionStorage.setItem(orderKey, short);
+      return keptOrder() === short;
+    } catch { return false; }
+  }
+  function forgetOrder() {
+    try { sessionStorage.removeItem(orderKey); } catch { /* Nothing was kept. */ }
+  }
+
   document.querySelectorAll("[data-enquiry-form]").forEach(form => {
     const submit = form.querySelector('[type="submit"]');
     const fields = form.querySelector("fieldset");
@@ -135,9 +156,9 @@
           ""
         ].join("\n"))}`;
         nextSteps.hidden = false;
-        // Order pages: keep the short reference after # in the address (never sent to a server),
-        // so a reload or a later return to this tab shows the payment step again.
-        if (form.dataset.receivedText) { try { history.replaceState(history.state, "", `${location.pathname}${location.search}#order-${short}`); } catch { /* Display only. */ } }
+        // Order pages: keep the short reference in this tab (keepOrder) and after # in the address (never sent to a
+        // server), so a reload or a later return to this tab shows the payment step again. No note, no # ending.
+        if (form.dataset.receivedText && keepOrder(short)) { try { history.replaceState(history.state, "", `${location.pathname}${location.search}#order-${short}`); } catch { /* Display only. */ } }
         // One email link at a time: the files link replaces the first-contact draft link.
         emailLink.hidden = true;
         setStatus("Thank you. Your enquiry has been received. Your reference and next steps are below.", "success");
@@ -201,6 +222,8 @@
       restart.hidden = true;
       copyText.hidden = true;
       hideNextSteps();
+      // Only the order page's own restart forgets the order kept in this tab.
+      if (form.dataset.receivedText) forgetOrder();
       if (/^#order-/.test(location.hash)) { try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* Display only. */ } }
       initialState();
       form.elements.name.focus();
@@ -345,8 +368,13 @@
       }
     });
     initialState();
-    // Order pages: an address ending in #order-XXXXXXXX (added after an accepted order) shows the next steps again.
-    const placed = form.dataset.receivedText && nextSteps && /^#order-([A-Z0-9]{8})$/.exec(location.hash);
+    // Order pages: an address ending in #order-XXXXXXXX (added after an accepted order) shows the next steps again,
+    // but only in the tab that placed that order (keptOrder). Any other #order- ending is removed and the normal
+    // form stays, so a shared, typed or found address never says that an order went through.
+    const orderHash = Boolean(form.dataset.receivedText && nextSteps) && /^#order-/.test(location.hash);
+    const kept = orderHash ? keptOrder() : "";
+    const placed = kept && location.hash === `#order-${kept}` ? /^#order-([A-Z0-9]{8})$/.exec(location.hash) : null;
+    if (orderHash && !placed) { try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* Display only. */ } }
     if (placed) {
       try {
         const short = placed[1];
