@@ -135,6 +135,9 @@
           ""
         ].join("\n"))}`;
         nextSteps.hidden = false;
+        // Order pages: keep the short reference after # in the address (never sent to a server),
+        // so a reload or a later return to this tab shows the payment step again.
+        if (form.dataset.receivedText) { try { history.replaceState(history.state, "", `${location.pathname}${location.search}#order-${short}`); } catch { /* Display only. */ } }
         // One email link at a time: the files link replaces the first-contact draft link.
         emailLink.hidden = true;
         setStatus("Thank you. Your enquiry has been received. Your reference and next steps are below.", "success");
@@ -198,6 +201,7 @@
       restart.hidden = true;
       copyText.hidden = true;
       hideNextSteps();
+      if (/^#order-/.test(location.hash)) { try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* Display only. */ } }
       initialState();
       form.elements.name.focus();
     });
@@ -341,5 +345,26 @@
       }
     });
     initialState();
+    // Order pages: an address ending in #order-XXXXXXXX (added after an accepted order) shows the next steps again.
+    const placed = form.dataset.receivedText && nextSteps && /^#order-([A-Z0-9]{8})$/.exec(location.hash);
+    if (placed) {
+      try {
+        const short = placed[1];
+        nextSteps.querySelector("[data-enquiry-ref]").textContent = short;
+        const shownEmail = nextSteps.querySelector("[data-enquiry-email]");
+        if (shownEmail) shownEmail.textContent = "the address in your order";
+        nextSteps.querySelector("[data-files-draft]").href = `mailto:${email}?subject=${encodeURIComponent(`${form.dataset.filesSubject || "JEBN project enquiry - files for reference"} ${short}`)}&body=${encodeURIComponent(`Reference: ${short}\n\n${form.dataset.filesBody || "Files attached:"}\n`)}`;
+        nextSteps.hidden = false;
+        emailLink.hidden = true;
+        completed = true;
+        fields.disabled = true;
+        submit.disabled = true;
+        submit.textContent = "Enquiry submitted";
+        restart.hidden = false;
+        setStatus("Thank you. Your enquiry has been received. Your reference and next steps are below.", "success");
+        status.focus({ preventScroll: true });
+        status.scrollIntoView({ block: "start" });
+      } catch { /* Display only. */ }
+    }
   });
 })();

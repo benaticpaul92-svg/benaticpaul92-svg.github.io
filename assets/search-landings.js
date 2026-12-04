@@ -1,6 +1,18 @@
 /* Small page behaviours for the landing pages. No network calls, tracking or storage. */
 (() => {
   'use strict';
+  // Campaign labels follow the visitor to our other pages in the page address only (nothing is stored),
+  // so a request or order sent after a detour still names the campaign that brought the visitor.
+  {
+    const q = new URLSearchParams(location.search);
+    const keep = ['utm_source', 'utm_medium', 'utm_campaign'].filter((k) => /^[a-z0-9_. -]{1,100}$/i.test(q.get(k) || ''));
+    if (keep.length) document.querySelectorAll('a[href^="/"]:not([href^="//"]):not([download])').forEach((a) => {
+      const u = new URL(a.getAttribute('href'), location.origin);
+      if (/\.[a-z0-9]{2,5}$/i.test(u.pathname)) return; // files, not pages
+      keep.forEach((k) => { if (!u.searchParams.has(k)) u.searchParams.set(k, q.get(k)); });
+      a.setAttribute('href', u.pathname + u.search + u.hash);
+    });
+  }
   const form = document.querySelector('[data-search-enquiry]');
   if (form) {
     // Files chosen on the order page: { file, kind, type }. Filled only when uploads are switched on.
