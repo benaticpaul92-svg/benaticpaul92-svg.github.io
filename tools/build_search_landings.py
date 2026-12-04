@@ -31,7 +31,7 @@ STATES = {slug: rec for slug, rec in ALL_STATES.items() if slug not in OFFLINE}
 # "Do I need an engineer's stamp for a pool in <State>?" Each answer states only what the official pages listed with it say.
 STAMP_ANSWERS = json.loads((ROOT/'tools/data/stamp-answers.json').read_text())
 US_ABBR = {'AL': 'alabama', 'AK': 'alaska', 'AZ': 'arizona', 'AR': 'arkansas', 'CA': 'california', 'CO': 'colorado', 'CT': 'connecticut', 'DE': 'delaware', 'FL': 'florida', 'GA': 'georgia', 'HI': 'hawaii', 'ID': 'idaho', 'IL': 'illinois', 'IN': 'indiana', 'IA': 'iowa', 'KS': 'kansas', 'KY': 'kentucky', 'LA': 'louisiana', 'ME': 'maine', 'MD': 'maryland', 'MA': 'massachusetts', 'MI': 'michigan', 'MN': 'minnesota', 'MS': 'mississippi', 'MO': 'missouri', 'MT': 'montana', 'NE': 'nebraska', 'NV': 'nevada', 'NH': 'new-hampshire', 'NJ': 'new-jersey', 'NM': 'new-mexico', 'NY': 'new-york', 'NC': 'north-carolina', 'ND': 'north-dakota', 'OH': 'ohio', 'OK': 'oklahoma', 'OR': 'oregon', 'PA': 'pennsylvania', 'RI': 'rhode-island', 'SC': 'south-carolina', 'SD': 'south-dakota', 'TN': 'tennessee', 'TX': 'texas', 'UT': 'utah', 'VT': 'vermont', 'VA': 'virginia', 'WA': 'washington', 'WV': 'west-virginia', 'WI': 'wisconsin', 'WY': 'wyoming'}
-BUILD_DATE = '2026-11-25'   # sitemap date given to pages whose content changed in this build
+BUILD_DATE = '2026-12-04'   # sitemap date given to pages whose content changed in this build (keep a literal date: the held form patch sets it)
 CHANGED = set()             # addresses of the pages that differ from their last committed version; filled by shell()
 _GIT = None
 # Time-bound facts in the state data: after the due date the build warns (stderr only) until the sentence is checked against its source.
@@ -241,7 +241,7 @@ def hero(kicker, h1, lead, form_html, crumbs='', facts=None, small=None, second=
     strip = HERO_STRIP if strip is None and not facts else (strip or '')
     strip_html = ('<p class="hero-strip">' + ' · '.join(f'<span>{part}</span>' for part in strip.split(' · ')) + '</p>') if strip else ''
     # On phones the form sits between the hero text and the first section, so a link jumps past it.
-    jump_html = f'<p class="hero-jump"><a href="{jump[1]}">{jump[0]} <span aria-hidden="true">↓</span></a></p>' if jump else ''
+    jump_html = f'<p class="hero-jump"><a href="#contact">Get my free quote <span aria-hidden="true">↓</span></a> · <a href="{jump[1]}">{jump[0]} <span aria-hidden="true">↓</span></a></p>' if jump else ''
     return f'''<section class="search-hero blue{' hero-'+picture if picture else ''}" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}<span class="eyebrow">{kicker}</span><h1 id="hero-heading">{h1}</h1><p class="lead">{lead}</p>{jump_html}{extra}{strip_html}<div class="actions"><a class="button primary" href="#contact">Get my quote <span aria-hidden="true">→</span></a><a class="text-link" href="{second[1]}">{second[0]}</a></div></div>
 <aside class="quote-panel" id="contact" aria-labelledby="contact-heading"><span class="eyebrow">FREE QUOTE · NO PAYMENT REQUIRED</span><h2 id="contact-heading" tabindex="-1">{form_heading}</h2>{form_html}{quote}</aside>
 <div class="search-facts"><dl class="delivery-facts">{facts_html}</dl><p class="small">{small or HERO_SMALL}</p><p class="search-contact">Your contact: <strong>Benatic Paul Martin</strong><br>{COMPANY} · <a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="/about/">About {COMPANY}</a></p></div></div></section>'''
@@ -644,7 +644,7 @@ SERVICES = [
  dict(path='services/pool-hydraulic-design', title='Pool Plumbing & Hydraulic Drawings',
       h1='Pool plumbing and hydraulic drawings.<br><span>With TDH calculation sheets.</span>',
       kicker='USA / POOL PLUMBING AND HYDRAULIC DRAWINGS',
-      meta='Pool plumbing and hydraulic drawings: piping plans, schematics, equipment layouts and TDH calculation sheets drafted from the calculations your builder or engineer supplies.',
+      meta='Pool plumbing and hydraulic drawings: piping plans, schematics, equipment layouts and TDH sheets drafted from calculations your builder or engineer supplies.',
       lead='Plumbing drawings for pools and spas: piping plans, schematics, equipment pad layouts and schedules, with a total dynamic head (TDH) calculation sheet where your permit office asks for one. Who may prepare and sign the hydraulic design depends on your state’s law: your pool builder where the law allows, or an engineer. JEBN drafts the sheet from their calculations and does not sign or seal it.',
       package_heading='What the plumbing<br>package shows.',
       package_lead='Drawings for the circulation system, drafted from your pool layout, pipe routes and equipment selections, with calculation sheets drafted from the calculations your builder or engineer supplies.',
@@ -1636,8 +1636,7 @@ def build_quick_plan():
     path = 'quick-pool-plan'
     canonical = f'{SITE}/{path}/'
     title = f'Swimming Pool Plans in 24 Hours, ${price} Flat'
-    description = (f'Residential pool plan set for ${price}: full set to check in 12 hours, final PDF + DWG in 24 hours if you approve and pay the same day. Site plan, pool layout, sections, '
-                   f'plumbing and equipment layout. ${adv} to start. Drafting only, no seal.')
+    description = (f'Residential pool plan set for ${price}: full set to check in 12 hours, final PDF + DWG in 24 hours if you approve and pay the same day. Drafting only, no seal.')
     link = safe_url(q.get('advance_link', ''))
     if link:
         pay = (f'<a class="button primary pay-button" href="{escape(link)}" target="_blank" rel="noopener">Pay the ${adv} advance <span aria-hidden="true">→</span><span class="sr-only"> (opens Payoneer in a new tab)</span></a> '
@@ -1707,8 +1706,8 @@ def build_quick_plan():
     strip = ' · '.join(f'<span>{x}</span>' for x in (f'${adv} to start', 'Full set to check in 12 hours', 'Final files in 24 hours', 'No seal'))
     hero_html = (f'<section class="search-hero blue" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}'
                  f'<span class="eyebrow">24-HOUR POOL PLANS &amp; BLUEPRINTS · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
-                 f'<p class="lead">Swimming pool plans for builder bids and your permit application, drawn from your survey with the pool and equipment pad marked: site plan, pool layout, sections, plumbing and equipment layout for one residential inground pool, attached spa included, in PDF and DWG. You check every sheet before you pay the ${bal} balance.</p>'
-                 f'<p class="hero-strip">{strip}</p><p class="hero-jump"><a href="#samples">See the four sample sheets first <span aria-hidden="true">↓</span></a></p><div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a><a class="text-link" href="#samples">See sample sheets ↓</a></div></div>\n'
+                 f'<p class="lead">Swimming pool plans for builder bids and your permit, drawn from your marked survey: site plan, pool layout, sections, plumbing and equipment layout for one residential inground pool, attached spa included, PDF and DWG. You check every sheet before you pay the ${bal} balance.</p>'
+                 f'<p class="hero-strip">{strip}</p><p class="hero-jump"><a href="#contact">Order now <span aria-hidden="true">↓</span></a> · <a href="#samples">See 4 sample sheets <span aria-hidden="true">↓</span></a></p><div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a><a class="text-link" href="#samples">See sample sheets ↓</a></div></div>\n'
                  f'<aside class="quote-panel" id="contact" aria-labelledby="contact-heading"><span class="eyebrow">${adv} TO START · ${bal} AFTER YOU CHECK THE SET</span><h2 id="contact-heading" tabindex="-1">Order your pool plan.</h2>{order_form}{panel_quote_html()}</aside>\n'
                  f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The clock starts when the ${adv} advance and your survey are in, with the pool and equipment pad marked. Within 12 hours you get the full set to check, marked VOID. The final files follow within 24 hours of the start when you approve the set and pay the balance the same day. '
                  'JEBN does not seal drawings. Where your permit needs an engineer’s seal, the engineer’s work takes additional time, and so does permit approval.</p>'
@@ -1740,7 +1739,7 @@ def build_quick_plan():
     uses_items = [
         ('Working out the pool cost', 'The set shows the sizes builders price from: pool and spa sizes and depths, steps and bench, deck, equipment pad, pipe runs and pipe sizes. Use it for your own cost estimate, or send the same set to two or three builders and compare prices for the same pool.'),
         ('Applying for your permit', f'The PDF set is drawn for your permit application. Counties and towns ask for different things: some want extra sheets or forms of their own, such as a barrier or drainage detail; some want a pump head (TDH) and hydraulic calculation, prepared by your engineer, or your pool builder where your state’s law allows, which JEBN can draft onto a calculation sheet for ${addon}; some want an engineer’s seal and calculations. Tell us your county and town in the order, or send your permit office’s checklist, and we tell you which items the set covers and quote any other drafting separately.'),
-        ('Building the pool', 'Once your permit is approved, your builder (or you, as owner-builder) sets out the pool and runs the plumbing from the dimensions, depths, sections and pipe sizes on the set. The DWG files let your builder add their own details. Structural design of the shell is by others.'),
+        ('Building the pool', 'Once your permit is approved and your builder has confirmed the pipe sizes and equipment, your builder (or you, as owner-builder) sets out the pool and runs the plumbing from the dimensions, depths, sections and pipe sizes on the set. The DWG files let your builder add their own details. Structural design of the shell is by others.'),
     ]
     uses_html = ''.join(f'<li><strong>{k}</strong>{v}</li>' for k, v in uses_items)
     uses = ('<section class="section inputs-section" id="uses" aria-labelledby="uses-heading"><div class="wrap input-grid"><div>'
@@ -1757,7 +1756,7 @@ def build_quick_plan():
     ]
     how = (f'<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">FROM ORDER TO FINAL FILES</span>'
            f'<h2 id="delivery-heading">Four steps, final files in 24 hours.</h2><ol class="delivery-steps four">{step_items(steps)}</ol>'
-           f'<div class="review-note"><h3>Who seals the drawings</h3><p>{seal_short()} This ${price} set is drafting only.</p></div>'
+           f'<div class="review-note"><h3>Who seals the drawings</h3><p>{seal_short()} This ${price} set is drafting only. If your permit needs an engineer’s seal, tell us before you pay: the engineer has to direct the engineering before the set is drawn.</p></div>'
            '<div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a></div></div></section>')
 
     faq = [

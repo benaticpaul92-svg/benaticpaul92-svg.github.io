@@ -272,7 +272,7 @@
  "california": {
   "seal_steps": [
    "<b>01</b><span>Swimming Pool Safety Act drowning-prevention compliance</span>",
-   "<b>02</b><span>California Residential Code Appendix V for residential pools</span>",
+   "<b>02</b><span>California Residential Code pool provisions, including its Swimming Pool Safety Act appendix</span>",
    "<b>03</b><span>California Building Code (CBC) Chapter 31B and Title 22 for public and commercial pools</span>",
    "<b>04</b><span>Virginia Graeme Baker (VGB) suction-outlet and entrapment-avoidance compliance</span>",
    "<b>05</b><span>Seismic requirements of the governing code</span>",
@@ -339,7 +339,7 @@
     "All state pages"
    ]
   ],
-  "index_blurb": "The Swimming Pool Safety Act, Residential Code Appendix V, public pool rules (Title 22 and Building Code Chapter 31B) and drain-cover safety (VGB)."
+  "index_blurb": "The Swimming Pool Safety Act, the Residential Code’s pool provisions, public pool rules (Title 22 and Building Code Chapter 31B) and drain-cover safety (VGB)."
  },
  "colorado": {
   "seal_steps": [
