@@ -1547,8 +1547,8 @@ def build_quick_plan():
     path = 'quick-pool-plan'
     canonical = f'{SITE}/{path}/'
     title = f'Pool Plans in 24 Hours, ${price} Flat'
-    description = (f'Residential pool plan set in 24 hours for ${price}: site plan, pool layout, sections, plumbing and equipment layout. '
-                   f'PDF + DWG. ${adv} to start. Drafting only, no seal.')
+    description = (f'Residential pool plan set for ${price}: review set in 12 hours, final PDF + DWG in 24. Site plan, pool layout, sections, '
+                   f'plumbing and equipment layout. ${adv} to start. Drafting only, no seal.')
     link = safe_url(q.get('advance_link', ''))
     if link:
         pay = (f'<a class="button primary pay-button" href="{escape(link)}" target="_blank" rel="noopener">Pay the ${adv} advance <span aria-hidden="true">→</span></a> '
@@ -1559,7 +1559,7 @@ def build_quick_plan():
                   '<li>Your reference is <strong data-enquiry-ref=""></strong>. We confirm your order by email to <strong data-enquiry-email=""></strong>.</li>'
                   f'<li>{pay}</li>'
                   f'<li><a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">Email your survey, soil report and house plans</a> to {EMAIL} with your reference in the subject.</li>'
-                  f'<li>Within 24 hours of the advance and all three documents, you receive the full set marked VOID to check. When you approve it, pay the ${bal} balance and we send the final PDF and DWG files.</li>'
+                  f'<li>Within 12 hours of the advance and all three documents, you receive the full set marked VOID to check. Approve it and pay the ${bal} balance, and the final PDF and DWG files reach you within 24 hours of the start.</li>'
                   '</ol></div>')
     doc = BeautifulSoup(form('QUICK POOL PLAN ORDER', notes_placeholder='e.g. 16 x 32 ft pool with raised spa, 3.5 to 5.5 ft deep, Hillsborough County'), 'html.parser')
     fm = doc.form
@@ -1578,14 +1578,14 @@ def build_quick_plan():
     order_form = str(doc)
 
     crumbs = crumbs_html([('/', 'Home'), ('', 'Quick pool plan')])
-    facts = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in [('Price', f'${price} flat'), ('Turnaround', '24 hours'), ('Engineer’s seal', 'Not included')])
-    strip = ' · '.join(f'<span>{x}</span>' for x in (f'${price}', '24-hour turnaround', 'PDF + DWG', 'No seal'))
+    facts = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in [('Price', f'${price} flat'), ('Review set', '12 hours'), ('Final files', '24 hours'), ('Engineer’s seal', 'Not included')])
+    strip = ' · '.join(f'<span>{x}</span>' for x in (f'${price}', 'Review set in 12 hours', 'Final files in 24 hours', 'No seal'))
     hero_html = (f'<section class="search-hero blue" aria-labelledby="hero-heading"><div class="wrap search-grid"><div class="search-copy">{crumbs}'
                  f'<span class="eyebrow">QUICK POOL PLAN · ${price}</span><h1 id="hero-heading">Your pool plan set in 24 hours, ${price}.</h1>'
                  '<p class="lead">One residential inground pool, drawn from your survey, soil report and house plans: site plan, pool layout and dimensions, sections, plumbing and equipment layout. PDF and DWG files.</p>'
                  f'<p class="hero-strip">{strip}</p><div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a><a class="text-link" href="#samples">See sample sheets ↓</a></div></div>\n'
                  f'<aside class="quote-panel" id="contact" aria-labelledby="contact-heading"><span class="eyebrow">${adv} TO START · ${bal} ON APPROVAL</span><h2 id="contact-heading" tabindex="-1">Order your pool plan.</h2>{order_form}</aside>\n'
-                 f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The 24 hours start when the ${adv} advance and all three documents are in: the survey, the soil report and the house plans. '
+                 f'<div class="search-facts"><dl class="delivery-facts">{facts}</dl><p class="small">The clock starts when the ${adv} advance and all three documents are in: the survey, the soil report and the house plans. You get the VOID review set within 12 hours and the final files within 24 hours. '
                  'JEBN does not seal drawings. Where your permit needs an engineer’s seal, the engineer’s work takes additional time, and so does permit approval.</p>'
                  f'<p class="search-contact">Your contact: <strong>Benatic Paul Martin</strong><br>{COMPANY} · <a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="/about/">About {COMPANY}</a></p></div></div></section>')
 
@@ -1608,19 +1608,19 @@ def build_quick_plan():
     steps = [
         ('Place your order', 'Send the form on this page: your name, email, where the pool is and the pool you want.'),
         (f'Pay ${adv} to start', 'Pay the advance by card or bank through a secure Payoneer link. Payoneer emails you a receipt.'),
-        ('Send three documents', 'Email your survey, soil report and house plans with your order reference. The 24 hours start when the advance and all three documents are in.'),
-        (f'Check, then pay ${bal}', f'Within 24 hours you receive the full set marked VOID. Check it and ask for your round of changes, then pay the ${bal} balance and we send the final PDF and DWG files.'),
+        ('Send three documents', 'Email your survey, soil report and house plans with your order reference. The clock starts when the advance and all three documents are in.'),
+        (f'Check, then pay ${bal}', f'Within 12 hours you receive the full set marked VOID. Check it and ask for your round of changes, then pay the ${bal} balance. The final PDF and DWG files reach you within 24 hours.'),
     ]
     how = (f'<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">FROM ORDER TO FINAL FILES</span>'
-           f'<h2 id="delivery-heading">Four steps, 24 hours of drafting.</h2><ol class="delivery-steps four">{step_items(steps)}</ol>'
+           f'<h2 id="delivery-heading">Four steps, final files in 24 hours.</h2><ol class="delivery-steps four">{step_items(steps)}</ol>'
            f'<div class="review-note"><h3>Who seals the drawings</h3><p>{seal_short()} This ${price} set is drafting only.</p></div>'
            '<div class="actions"><a class="button primary" href="#contact">Order my pool plan <span aria-hidden="true">→</span></a></div></div></section>')
 
     faq = [
         ('Is the set sealed by an engineer?', f'No. {seal_short()} This ${price} set is drafting only.'),
-        ('When do the 24 hours start?', f'When we have the ${adv} advance and all three documents: the survey, the soil report and the house plans.'),
-        ('What if a document is missing?', 'Say so in the order form. We tell you by email what we need before the 24 hours start.'),
-        (f'When do I pay the ${bal} balance?', f'After you receive the full set marked VOID and have checked it. When the ${bal} is paid, we send the final PDF and DWG files.'),
+        ('When does the clock start?', f'When we have the ${adv} advance and all three documents: the survey, the soil report and the house plans. The VOID review set reaches you within 12 hours, the final files within 24 hours.'),
+        ('What if a document is missing?', 'Say so in the order form. We tell you by email what we need before the clock starts.'),
+        (f'When do I pay the ${bal} balance?', f'After you receive the full set marked VOID and have checked it. The final PDF and DWG files go out as soon as the ${bal} comes in. Approve and pay on the day you get the VOID set and you have them within 24 hours of the start.'),
         ('How do I pay?', 'Through a secure Payoneer payment link, by card or bank transfer. Payoneer emails you a receipt.'),
         (f'What does the ${price} cover?', 'One residential inground pool, with an attached spa if you want one: site plan, pool layout and dimensions, sections, plumbing and equipment layout, one round of changes, and the PDF and DWG files.'),
         ('Can you draw a water feature or a detached spa?', 'Yes, quoted separately. Mention it in the order form, or ask for a free quote on the home page.'),
