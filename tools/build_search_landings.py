@@ -60,7 +60,7 @@ SERVICE_LINKS = [
     ('/services/pool-permit-drawings/', 'Pool permit drawings', 'Site plan, pool plan, sections and details drawn to your permit office’s checklist.'),
     ('/pool/', 'Pool construction drawings', 'Coordinated plans, sections, construction details and equipment layouts.'),
     ('/services/pool-structural-engineering/', 'Pool structural drawings', 'Shell sections, steel schedules and details drafted from your engineer’s design.'),
-    ('/services/pool-hydraulic-design/', 'Plumbing & hydraulic drawings', 'Piping plans, schematics, equipment layouts and pump head (TDH) calculation sheets.'),
+    ('/services/pool-hydraulic-design/', 'Plumbing & hydraulic drawings', 'Piping plans, schematics, equipment layouts and TDH calculation sheets from your builder’s or engineer’s calculations.'),
     ('/services/pool-shop-drawings/', 'Pool shop drawings', 'Tile, coping, gutter, steel and equipment details for fabrication and installation.'),
     ('/services/outsourced-pool-drafting/', 'Outsourced pool drafting', 'Extra drafting capacity for builders and designers, drawn on your standards.'),
     ('/services/pool-drawings-for-engineer-of-record/', 'Drawings for your engineer of record', 'Drawing sets drafted to the design of the engineer who seals your project.'),
@@ -105,8 +105,8 @@ def seal_answer(state=None, offer=True):
     if offer:
         # Martin, 4 Dec 2026: "say our FL engineer ... will do the ..." (chosen after the NC-case risk was put to him)
         ours = f'our {state} engineer' if state else 'our engineer'
-        text += (f' You can use your own engineer, or {ours}, a Professional Engineer licensed in {where}, will direct the engineering '
-                 'and seal the set, with JEBN drafting it to that engineer’s direction. The engineer’s fee is quoted separately.')
+        text += (f' You can use your own engineer, or use {ours}, a Professional Engineer licensed in {where}, who will direct the engineering '
+                 'and seal the set, with JEBN drafting it under that engineer’s direction. You agree the engineer’s fee with that engineer, separately from our drafting quote.')
     return text
 
 
@@ -259,7 +259,7 @@ SET_SHEETS = [
     'Reinforcement and structural details, drafted from your engineer’s design',
     'Steps, benches and raised features',
     'Hydraulic schematic and pipe sizes',
-    'Pump head (TDH) calculation sheet and equipment schedule',
+    'Pump head (TDH) calculation sheet from your builder’s or engineer’s calculations, and equipment schedule',
 ]
 
 
@@ -565,7 +565,7 @@ SERVICES = [
         ('Site plan', 'Property lines, the house, the pool position, setbacks, easements and the equipment location.'),
         ('Pool plan & sections', 'Dimensions, depths, steps and benches, with sections through the shell.'),
         ('Barrier & safety items', 'Fence, gates and the other barrier items your permit office lists.'),
-        ('Plumbing & equipment', 'Piping schematic, equipment schedule and the TDH worksheet where the office asks for one.'),
+        ('Plumbing & equipment', 'Piping schematic, equipment schedule and the TDH worksheet, drafted from your builder’s or engineer’s calculations, where the office asks for one.'),
         ('Structural sheets', 'Shell and steel details drawn from your engineer’s design or your builder’s standard details.'),
         ('Review comments', 'Changes that answer plan review comments are drawn within the revisions in your quote.')],
       extra=('BEFORE YOU ASK FOR A QUOTE', 'Three things to ask your permit office.', 'Permit offices differ, even inside one state. These three answers decide what goes into your drawing set.', [
@@ -647,23 +647,23 @@ SERVICES = [
       meta='Pool plumbing and hydraulic drawings: piping plans, schematics, equipment layouts and TDH calculation sheets drafted from the calculations your builder or engineer supplies.',
       lead='Plumbing drawings for pools and spas: piping plans, schematics, equipment pad layouts and schedules, with a total dynamic head (TDH) calculation sheet where your permit office asks for one. Who may prepare and sign the hydraulic design depends on your state’s law: your pool builder where the law allows, or an engineer. JEBN drafts the sheet from their calculations and does not sign or seal it.',
       package_heading='What the plumbing<br>package shows.',
-      package_lead='Drawings and calculation sheets for the circulation system, drafted from your pool layout, pipe routes and equipment.',
+      package_lead='Drawings for the circulation system, drafted from your pool layout, pipe routes and equipment selections, with calculation sheets drafted from the calculations your builder or engineer supplies.',
       rows=[
         ('Piping plan & schematic', 'Suction and return runs, pipe sizes, valves and unions, shown in plan and as a schematic.'),
         ('TDH calculation sheet', 'The total dynamic head your builder or engineer calculates, set out line by line on your permit office’s worksheet where it publishes one. JEBN does not provide hydraulic design or independently prepare the calculations.'),
         ('Equipment schedule', 'Pump, filter, heater and sanitizer schedules listing the models your builder or engineer selects.'),
         ('Equipment pad layout', 'The pad drawn to scale with clearances and pipe connections.'),
         ('Suction outlets', 'Drain covers and the suction outlet arrangement, shown with the flow ratings from the maker’s data.')],
-      inputs=('Send the layout and the equipment.', 'Pool dimensions and the equipment location are enough to start. Pipe routes, equipment models and any worksheet from your permit office help us finish the sheets without follow-up questions.', [
+      inputs=('Send the layout and the equipment.', 'Pool dimensions and the equipment location are enough to start the drawings. For the calculation sheets, send the calculations your builder or engineer prepared, with the pipe routes, equipment models and any worksheet from your permit office.', [
         ('Pool & spa dimensions', 'Surface area, depths, volume if known, and any water features.'),
         ('Equipment location', 'Distance and height difference between the pool and the equipment pad.'),
         ('Equipment selections', 'Pump, filter, heater and cleaner models your builder or engineer has chosen.'),
-        ('Permit forms', 'Any hydraulic or TDH worksheet your permit office requires.')]),
+        ('Calculations & permit forms', 'The hydraulic calculations your builder or engineer prepared (flow rate, turnover, pipe velocities, pump head), and any hydraulic or TDH worksheet your permit office requires.')]),
       faq_heading='Questions about pool plumbing drawings.',
       faq=[
         ('Do you complete the TDH worksheet my permit office requires?', 'Yes. Some permit offices publish their own hydraulic or TDH worksheet. Send it with your request and we fill it in from the calculations your builder or engineer supplies. Who may sign it depends on your state’s law and your permit office: a pool builder signs it only where the law allows, and where a Professional Engineer is required, that engineer directs the work and signs and seals it. JEBN does not sign or seal calculations.'),
         ('Who is responsible for the hydraulic design?', 'Your state’s law and your permit office decide: your pool builder where the law allows, or a Professional Engineer licensed in your state where one is required. JEBN drafts the drawings from the pipe sizes and equipment they choose and the calculation sheet from the calculations they supply. JEBN does not provide hydraulic design, and does not sign or seal drawings or calculations.'),
-        ('What velocity limits do the sheets show?', 'A common basis is 6 feet per second on suction piping and 8 feet per second on return piping. The sheet states the limit in the code your jurisdiction enforces, any tighter limit from the equipment maker, and the calculated velocity for each pipe size.'),
+        ('What velocity limits do the sheets show?', 'The sheet shows the velocity limits that apply and the calculated velocity for each pipe size, as supplied by your builder or engineer with their calculations. The limits come from the code your jurisdiction enforces and any tighter limit from the equipment maker.'),
         ('Can you draw the plumbing for an existing pool?', 'Yes. Send the pipe sizes and runs, the equipment on the pad and what you want to change. We draw the system as it stands and the change your builder plans.'),
         ('Are the hydraulic calculations sealed by an engineer?', 'JEBN does not sign or seal drawings or calculations. Where state law or your permit office requires an engineer, a Professional Engineer licensed in your state must direct the work and sign and seal the calculations.'),
         ('How fast can you prepare the plumbing package?', TURNAROUND)]),
@@ -1410,7 +1410,7 @@ def requirements_section(state, rec):
 
 def faq_items(state, rec, offer=True):
     items = [(q, curly(a)) for q, a in rec['faq']]
-    if not any('sealed by an engineer' in q for q, _ in items):
+    if not any('sealed by an engineer' in q or q.startswith('Can you seal') for q, _ in items):
         # Every state page answers the seal question. Most records carry their own answer; these do not.
         items.append((f'Who seals pool drawings in {state}?', seal_answer(state, offer)))
     items.append(('What if plan review comes back with comments?', PLAN_REVIEW_ANSWER))
@@ -1650,7 +1650,7 @@ def build_quick_plan():
     steps_html = ('<div class="next-steps" data-next-steps="" hidden=""><h3>Order received. Next: pay the advance and send your survey.</h3><ol>'
                   '<li>Your reference is <strong data-enquiry-ref=""></strong>. We confirm the order by email to <strong data-enquiry-email=""></strong>. A person sends it, not an automatic system, so it can take some hours (look in your spam folder too). No need to wait for it: once you have checked what your permit office asks for, pay the advance and email your survey now.</li>'
                   f'<li>{pay}</li>'
-                  f'<li><strong class="files-note" data-files-note="" hidden=""></strong> <a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">{files_link}</a> to {EMAIL} with your reference in the subject: your survey with the pool and equipment pad marked, and a soil report if you have one. The clock starts when the advance and the survey are both in.</li>'
+                  f'<li><strong class="files-note" data-files-note="" hidden=""></strong> <a data-files-draft="" href="mailto:{EMAIL}?subject=JEBN%20quick%20pool%20plan">{files_link}</a> to {EMAIL} with your reference in the subject: your survey with the pool and equipment pad marked, a soil report if you have one, and the hydraulic calculations if you added the calculation sheet drafting. The clock starts when the advance and the survey are both in.</li>'
                   f'<li>Within 12 hours of the advance and your survey, you receive the full set to check, watermarked VOID until you approve it and pay the balance. Send your changes if you have any, then approve it and pay the ${bal} balance (${bal + addon} if you added the calculation sheet drafting) with the Payoneer link we email you, on the day you receive it, and the final PDF and DWG files reach you within 24 hours of the start.</li>'
                   '</ol></div>')
     doc = BeautifulSoup(form('QUICK POOL PLAN ORDER', notes_placeholder='e.g. owner-builder, unincorporated county, freeform shape, sun shelf'), 'html.parser')
@@ -1670,7 +1670,7 @@ def build_quick_plan():
     doc.select_one('#enquiry-location')['placeholder'] = 'Town, county, state'
     fm['data-draft-subject'] = f'Quick pool plan order (${price})'
     fm['data-files-subject'] = 'Quick pool plan survey - order'
-    fm['data-files-body'] = 'My survey is attached, with the pool and the equipment pad marked:'
+    fm['data-files-body'] = 'My survey is attached, with the pool and the equipment pad marked (and the hydraulic calculations, if I added the calculation sheet drafting):'
     doc.select_one('details.optional-fields summary').string = 'Pool builder ordering for a client? (optional)'
     doc.select_one('#enquiry-timeline').find_parent('div', class_='form-group')['hidden'] = ''   # a timeline means nothing on a 24-hour order; still posted empty
     notes['maxlength'] = '4000'   # leaves room in the 6000-character message for the tab answers
@@ -1693,7 +1693,7 @@ def build_quick_plan():
     doc.select_one('[data-order-tabs]').insert_after(BeautifulSoup(
         '<div class="form-group addon-choice"><label for="order-addon">Optional add-on: hydraulic calculation sheet drafting</label>'
         f'<select id="order-addon" data-detail="Add-on" aria-describedby="order-addon-hint"><option value="">No, thanks</option><option value="Hydraulic calculation sheet drafting (+${addon})">Yes, add it (+${addon})</option></select>'
-        f'<p class="field-hint" id="order-addon-hint">Paid with the balance, not the advance (${price + addon} in all). JEBN drafts the sheet from hydraulic calculations supplied by your engineer or another person legally authorized to prepare them; send those with your survey. Building the pool yourself? Ask your permit office who may prepare them.</p></div>', 'html.parser').div)
+        f'<p class="field-hint" id="order-addon-hint">Paid with the balance, not the advance (${price + addon} in all). JEBN drafts the sheet from hydraulic calculations by your engineer, or your pool builder where your state’s law allows; send those with your survey. The calculation sheet follows within 12 hours of receiving them. Building the pool yourself? Ask your permit office who may prepare them.</p></div>', 'html.parser').div)
     doc.select_one('.addon-choice').insert_after(notes_group)   # the free-text box is always visible, under the add-on
     doc.select_one('[name="message"]')['value'] = f'QUICK POOL PLAN ORDER (${price}).'
     doc.select_one('.form-reply').string = f'We confirm your order by email (a person sends it, so it is not instant). The ${adv} advance is paid on Payoneer’s secure page, which names Benatic Paul Martin, founder of {COMPANY}, as the payee.'
@@ -1732,14 +1732,14 @@ def build_quick_plan():
                # Phones read top to bottom: the sheets come first, then the add-on, then what is not included.
                f'<div><ol class="sheet-list">{sheet_rows(rows)}</ol>'
                f'<div class="set-list" id="addon"><p class="set-title">Optional add-on: ${addon}</p><ul><li>Hydraulic calculation sheet drafting: flow rate, turnover, pipe velocities and pump head (TDH)</li></ul>'
-               f'<p class="set-note">JEBN drafts the worksheet from calculations supplied by your engineer or another person legally authorized to prepare them, set out line by line on your permit office’s worksheet where it publishes one. JEBN does not provide hydraulic design or independently prepare the calculations, and does not sign or seal them. Who may prepare and sign them depends on your state’s law and your permit office: a pool builder only where the law allows, and where a Professional Engineer is required, that engineer. Choose it in the order form; you pay it with the balance (${price + addon} in all with the set).</p></div>'
+               f'<p class="set-note">JEBN drafts the worksheet from calculations by your engineer, or your pool builder where your state’s law allows, set out line by line on your permit office’s worksheet where it publishes one. JEBN does not provide hydraulic design or independently prepare the calculations, and does not sign or seal them. Who may prepare and sign them depends on your state’s law and your permit office: a pool builder only where the law allows, and where a Professional Engineer is required, that engineer. Choose it in the order form and send the calculations with your survey; the calculation sheet follows within 12 hours of receiving them. You pay it with the balance (${price + addon} in all with the set).</p></div>'
                f'<div class="set-list not-included"><p class="set-title">Not included</p><ul>{not_html}</ul><p class="set-note">Need more drafting, a water feature or a detached spa? <a href="/#contact">Ask for a free quote</a>. JEBN does not seal drawings or provide structural design, and permit fees and submission stay with you. Need a seal or structural design? A Professional Engineer licensed in your state provides them: <a href="/services/pool-engineering/">how the engineer’s seal works</a>.</p></div>'
                '</div></div></section>')
 
     # What a buyer can do with the set (Martin, 4 Dec 2026): build, price, apply for the permit (with county/town add-ons).
     uses_items = [
         ('Working out the pool cost', 'The set shows the sizes builders price from: pool and spa sizes and depths, steps and bench, deck, equipment pad, pipe runs and pipe sizes. Use it for your own cost estimate, or send the same set to two or three builders and compare prices for the same pool.'),
-        ('Applying for your permit', f'The PDF set is drawn for your permit application. Counties and towns ask for different things: some want extra sheets or forms of their own, such as a barrier or drainage detail; some want a pump head (TDH) and hydraulic calculation, prepared by your engineer or builder, which JEBN can draft onto a calculation sheet for ${addon}; some want an engineer’s seal and calculations. Tell us your county and town in the order, or send your permit office’s checklist, and we tell you which items the set covers and quote any other drafting separately.'),
+        ('Applying for your permit', f'The PDF set is drawn for your permit application. Counties and towns ask for different things: some want extra sheets or forms of their own, such as a barrier or drainage detail; some want a pump head (TDH) and hydraulic calculation, prepared by your engineer, or your pool builder where your state’s law allows, which JEBN can draft onto a calculation sheet for ${addon}; some want an engineer’s seal and calculations. Tell us your county and town in the order, or send your permit office’s checklist, and we tell you which items the set covers and quote any other drafting separately.'),
         ('Building the pool', 'Once your permit is approved, your builder (or you, as owner-builder) sets out the pool and runs the plumbing from the dimensions, depths, sections and pipe sizes on the set. The DWG files let your builder add their own details. Structural design of the shell is by others.'),
     ]
     uses_html = ''.join(f'<li><strong>{k}</strong>{v}</li>' for k, v in uses_items)
@@ -1752,7 +1752,7 @@ def build_quick_plan():
     steps = [
         ('Place your order', 'Send the form on this page: your name, email and where the pool is. Add pool sizes if your drawings do not show them.'),
         (f'Pay ${adv} to start', 'Pay the advance by card or bank through a secure Payoneer link. Payoneer emails you a receipt.'),
-        ('Send your survey', ('Attach your survey to the order, or email it' if FILE_UPLOADS else 'Email your survey') + ' with your order reference. Mark where the pool and the equipment pad go. Add a soil report if you have one. The clock starts when the advance and the survey are in.'),
+        ('Send your survey', ('Attach your survey to the order, or email it' if FILE_UPLOADS else 'Email your survey') + ' with your order reference. Mark where the pool and the equipment pad go. Add a soil report if you have one. Added the calculation sheet drafting? Send the calculations too. The clock starts when the advance and the survey are in.'),
         (f'Check, then pay ${bal}', f'Within 12 hours you receive the full set marked VOID. Check it and ask for your round of changes, then pay the ${bal} balance (${bal + addon} if you added the calculation sheet drafting). Approve and pay on the day you receive it, and the final PDF and DWG files reach you within 24 hours of the start.'),
     ]
     how = (f'<section class="section blue" id="delivery" aria-labelledby="delivery-heading"><div class="wrap"><span class="eyebrow">FROM ORDER TO FINAL FILES</span>'
@@ -1766,11 +1766,11 @@ def build_quick_plan():
         ('What if something on the set is wrong?', f'You check the full set, marked VOID, before you pay the ${bal} balance. Mark up anything that is wrong or that you want changed, and we draw it in your round of changes before the final files go out.'),
         ('How do I pay, and is it safe?', f'Through a secure Payoneer payment link, by card or bank transfer. You pay on Payoneer’s own page, so your card or bank details go to Payoneer, not to us, and Payoneer emails you a receipt. {COMPANY} is a Florida limited liability company, document number {FLORIDA_DOCUMENT} at the Florida Division of Corporations.'),
         (f'When do I pay the ${bal} balance?', f'After you receive the full set marked VOID, check it and approve it. The final PDF and DWG files go out once the balance is paid: ${bal}, or ${bal + addon} with the optional add-on. Approve and pay on the day you get the VOID set and you have them within 24 hours of the start.'),
-        ('What do I need to send?', 'Your survey with the pool and the equipment pad marked. A hand sketch on the survey is fine. Add a soil report and house plans if you have them. If you have neither, order anyway: we tell you by email if anything else is needed.'),
+        ('What do I need to send?', 'Your survey with the pool and the equipment pad marked. A hand sketch on the survey is fine. Add a soil report and house plans if you have them. If you have neither, order anyway: we tell you by email if anything else is needed. If you added the calculation sheet drafting, also send the hydraulic calculations from your engineer or builder.'),
         ('When does the clock start?', f'When we have the ${adv} advance and your survey with the pool and equipment pad marked. The VOID set to check reaches you within 12 hours. The final PDF and DWG files reach you within 24 hours of that start when you approve the set and pay the balance on the day you receive it.'),
     ] + ([('Which files can I attach?', 'PDF, JPG or PNG, up to 10 MB in all. Larger files, or files you find later, can go by email with your order reference.')] if FILE_UPLOADS else []) + [
         (f'What does the ${price} cover?', 'One residential inground pool, with an attached spa if you want one: site plan, pool layout and dimensions, sections, plumbing and equipment layout, one round of changes, and the PDF and DWG files.'),
-        ('Can you add a hydraulic calculation sheet?', f'Yes, as an option for ${addon}, so the set with the calculation sheet is ${price + addon}: ${adv} to start and ${bal + addon} after you check the set. JEBN drafts the worksheet from calculations supplied by your engineer or another person legally authorized to prepare them: flow rate and turnover, pipe velocities and the pump head (TDH), on your permit office’s worksheet where it publishes one. JEBN does not provide hydraulic design or independently prepare the calculations, and does not sign or seal them. Who may prepare and sign them depends on your state’s law and your permit office: a pool builder only where the law allows, and where a Professional Engineer is required, that engineer.'),
+        ('Can you add a hydraulic calculation sheet?', f'Yes, as an option for ${addon}, so the set with the calculation sheet is ${price + addon}: ${adv} to start and ${bal + addon} after you check the set. JEBN drafts the worksheet from calculations by your engineer, or your pool builder where your state’s law allows: flow rate and turnover, pipe velocities and the pump head (TDH), on your permit office’s worksheet where it publishes one. JEBN does not provide hydraulic design or independently prepare the calculations, and does not sign or seal them. Who may prepare and sign them depends on your state’s law and your permit office: a pool builder only where the law allows, and where a Professional Engineer is required, that engineer.'),
         ('Are these pool blueprints or stock plans?', 'Pool blueprints drawn for your lot, not stock plans: your pool, your setbacks and your equipment pad, from your survey. Your builder works from it, together with the separate structural design and any other construction documents your permit office requires.'),
         ('Can I order if I build the pool myself?', f'Yes, where you qualify to act as an owner-builder. Ask your permit office about eligibility, the paperwork it needs and which work must be done by licensed contractors. The pipe sizes and equipment on the plumbing sheet are for you, or the trades you hire, to confirm. The shell is drawn as an outline; structural design is outside this set. Ask your permit office whether builder or manufacturer details are acceptable for your site and whether an engineer is required. {seal_short()}'),
         ('Can you draw a water feature or a detached spa?', f'Yes, quoted separately. For a water feature or a detached spa on its own, ask for a free quote on the home page; this order form is for the ${price} pool set. If you order the pool set as well, name the extra in the order form and we quote it by email before drawing it.'),

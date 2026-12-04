@@ -247,7 +247,7 @@
     const loc = form.elements.location;
     const stateHint = form.querySelector('[data-state-notes]');
     if (loc && stateHint && loc.dataset.statePages) {
-      const pages = JSON.parse(loc.dataset.statePages);   // { "FL": ["Florida", "/states/florida/#stamp", true], "NC": ["North Carolina", null, false], ... }
+      const pages = JSON.parse(loc.dataset.statePages);   // { "FL": ["Florida", "/states/florida/#stamp", true], "SC": ["South Carolina", "/states/south-carolina/#local", false], ... }
       const findState = (raw) => {
         const text = raw.replace(/\b([A-Za-z])\.\s?([A-Za-z])\./g, '$1$2')                                      // "N.C." -> "NC"
           .replace(/(?:^|[\s,]+)(?:USA?|United States(?: of America)?)\.?\s*$/i, '');                       // "Miami, FL, USA" -> "Miami, FL"
